@@ -1,6 +1,6 @@
 /* TC2 core: storage, users, input (pad / touch / keyboard), spatial navigation, sound, UI helpers */
 (function(){
-const TC2=window.TC2={ver:'1.50.0',games:{},boards:{}};
+const TC2=window.TC2={ver:'1.51.0',games:{},boards:{}};
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 TC2.$=$;TC2.$$=$$;
 TC2.esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -28,9 +28,10 @@ TC2.user=null;
 TC2.touch=()=>{if(TC2.user)TC2.saveUser(TC2.user)};
 /* per-game helpers */
 TC2.stat=(gid,fn)=>{const u=TC2.user;if(!u)return;const s=u.stats[gid]||(u.stats[gid]={plays:0,wins:0,best:null,last:0,time:0});fn(s);TC2.touch();return s};
-TC2.addCoins=(n,why)=>{const u=TC2.user;if(!u||!n)return;u.coins=Math.max(0,(u.coins||0)+n);TC2.touch();if(n>0){TC2.toast(`${I('coin')} <b>+${n}</b> コイン${why?'　'+TC2.esc(why):''}`);TC2.sfx('coin')}
+TC2.coinRate=3;
+TC2.addCoins=(n,why,raw)=>{const u=TC2.user;if(!u||!n||TC2.trial)return;if(n>0&&!raw)n=Math.round(n*TC2.coinRate);u.coins=Math.max(0,(u.coins||0)+n);TC2.touch();if(n>0){TC2.toast(`${I('coin')} <b>+${n}</b> コイン${why?'　'+TC2.esc(why):''}`);TC2.sfx('coin')}
   document.dispatchEvent(new CustomEvent('tc2:coins'))};
-TC2.trophy=(gid,key,name)=>{const u=TC2.user;if(!u)return;const t=u.trophies[gid]||(u.trophies[gid]={});if(t[key])return;t[key]={n:name,t:Date.now()};TC2.touch();
+TC2.trophy=(gid,key,name)=>{const u=TC2.user;if(!u||TC2.trial)return;const t=u.trophies[gid]||(u.trophies[gid]={});if(t[key])return;t[key]={n:name,t:Date.now()};TC2.touch();setTimeout(()=>TC2.addCoins(50,'トロフィー「'+name+'」',true),1200);
   TC2.toast(`${I('trophy')} トロフィー獲得　<b>${TC2.esc(name)}</b>`);TC2.sfx('trophy')};
 TC2.trophyCount=u=>Object.values((u||TC2.user||{}).trophies||{}).reduce((a,t)=>a+Object.keys(t).length,0);
 

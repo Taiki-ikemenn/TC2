@@ -76,7 +76,12 @@ function login(id){const u=TC2.getUser(id);if(!u)return;
   u.settings=Object.assign(TC2.defSettings(),u.settings);u.settings.audio=Object.assign(TC2.defAudio(),u.settings.audio||{});if(u.settings.sfx===false){u.settings.audio.mute=true;delete u.settings.sfx}u.settings.sync=Object.assign(TC2.defSettings().sync,u.settings.sync||{});
   TC2.user=u;TC2.setLast(id);TC2.devAudio=null;TC2.applySettings();TC2.sfx('start');
   if(u.link)TC2.cloudInit().then(c=>c&&c.resume(u)).catch(()=>{});
-  home();}
+  home();TC2.dailyBonus();}
+TC2.dailyBonus=function(){const u=TC2.user;if(!u)return;const d=new Date(),today=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();if(u.daily===today)return;
+  const y=new Date(Date.now()-864e5),yd=y.getFullYear()+'-'+(y.getMonth()+1)+'-'+y.getDate();u.streak=u.daily===yd?(u.streak||1)+1:1;u.daily=today;
+  const n=300+Math.min(6,u.streak-1)*100;setTimeout(()=>TC2.addCoins(n,`ログインボーナス（${u.streak}日目）`,true),900)};
+TC2.buy=function(g){const u=TC2.user;if(TC2.owned(g))return true;if(u.coins<g.price){TC2.sfx('err');TC2.toast(`${I('coin')} コインが ${TC2.fmt(g.price-u.coins)} 足りません。ゲームで遊ぶと増えます`);return false}
+  u.coins-=g.price;u.owned[g.id]=Date.now();TC2.touch();TC2.sfx('coin');document.dispatchEvent(new CustomEvent('tc2:coins'));TC2.toast(`${I('check')} ${esc(g.t)} をライブラリに追加しました`);return true};
 TC2.login=login;
 async function userMenu(id){const u=TC2.getUser(id);if(!u)return;
   const v=await TC2.choose(esc(u.name),'このユーザーをどうしますか？',[{label:'遊ぶ',icon:'play',value:'play'},{label:'ユーザーを削除',icon:'trash',sub:'このデバイスから消します',value:'del'}],{cols:2,width:'44rem'});
@@ -226,20 +231,19 @@ TC2.detail=function(g){if(!g)return;const u=TC2.user;const own=TC2.owned(g);cons
     <h2>${esc(g.t)}</h2><div class="lead">${GEN[g.g][0]}　${g.pl}</div><div class="pills">${modeTags(g)}</div>
     <div class="desc" style="font-size:1.05rem">${esc(g.d)}</div>
     <div class="pills">${s?`<span class="pill glass">${I('play')}${s.plays}回</span><span class="pill glass">${I('trophy')}${s.wins}勝</span>${s.best!=null?`<span class="pill glass">${I('crown')}ベスト ${esc(s.best)}</span>`:''}`:''}<span class="pill glass">${I('star')}トロフィー ${Object.keys(tr).length}</span></div>
-    <div class="btns">${own?`<button class="nv btnP" data-first data-play>${I('play')}プレイ</button>`:`<button class="nv btnP" data-first data-buy>${I('coin')}${TC2.fmt(g.price)} コインで入手</button><span style="color:var(--tx2)">所持 ${TC2.fmt(u.coins)}</span>`}</div>
+    <div class="btns">${own?`<button class="nv btnP" data-first data-play>${I('play')}プレイ</button>`:`<button class="nv btnP" data-first data-buy>${I('coin')}${TC2.fmt(g.price)} コインで入手</button><button class="nv btnS glass" data-trial>${I('play')}体験版（10秒）</button><span style="color:var(--tx2)">所持 ${TC2.fmt(u.coins)}</span>`}</div>
    </div></div>`,{style:'width:min(66rem,94vw)'});
   const p=$('[data-play]',m.box);if(p)p.addEventListener('click',()=>{m.close();TC2.launch(g.id)});
-  const b=$('[data-buy]',m.box);if(b)b.addEventListener('click',()=>{
-    if(u.coins<g.price){TC2.sfx('err');TC2.toast(`${I('coin')} コインが ${TC2.fmt(g.price-u.coins)} 足りません。ゲームで勝つと増えます`);return}
-    u.coins-=g.price;u.owned[g.id]=Date.now();TC2.touch();TC2.sfx('coin');document.dispatchEvent(new CustomEvent('tc2:coins'));
-    TC2.toast(`${I('check')} ${esc(g.t)} をライブラリに追加しました`);m.close();TC2.refresh();setTimeout(()=>TC2.detail(g),50)});
+  const b=$('[data-buy]',m.box);if(b)b.addEventListener('click',()=>{if(!TC2.buy(g))return;m.close();TC2.refresh();setTimeout(()=>TC2.detail(g),50)});
+  const tb=$('[data-trial]',m.box);if(tb)tb.addEventListener('click',()=>{m.close();TC2.launch(g.id,{trial:true})});
 };
 
 /* ================= LAUNCH ================= */
-TC2.launch=async function(id){const g=TC2.byId(id);if(!g)return;
-  if(!TC2.owned(g)){TC2.detail(g);return}
-  let opts={mode:'solo'};
-  const ms=g.m;
+TC2.launch=async function(id,lo={}){const g=TC2.byId(id);if(!g)return;
+  const trial=!!lo.trial&&!TC2.owned(g);
+  if(!TC2.owned(g)&&!trial){TC2.detail(g);return}
+  let opts={mode:'solo',trial};
+  const ms=trial?g.m.filter(x=>x!=='online'):g.m;if(!ms.length)ms.push('npc');
   if(!(ms.length===1&&ms[0]==='solo')){
     const o=[];
     if(ms.includes('solo'))o.push({label:'ひとりで遊ぶ',icon:'solo',value:'solo'});

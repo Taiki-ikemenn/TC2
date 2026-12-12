@@ -13,7 +13,7 @@ TC2.audioInit=function(){
     // simple echo for pads/bells
     G.dly=mkDelay(G.seLogo);
     TC2.audioApply()}
-  const kick=()=>{if(TC2.bgm&&TC2.bgm.want&&!TC2.bgm.on)TC2.bgm.play(TC2.bgm.want)};
+  const kick=()=>{if(TC2.bgm&&TC2.bgm.want&&!TC2.bgm.on){const [n,i]=TC2.bgm.want.split(':');TC2.bgm.play(n,i||undefined)}};
   if(ctx.state==='suspended')ctx.resume().then(kick).catch(()=>{});else kick();
   return ctx};
 TC2.audioCtx=()=>ctx;
@@ -55,9 +55,14 @@ const SONGS={
   puzzle:{bpm:104,ch:[[53,'maj7'],[52,'m7'],[50,'m7'],[48,'maj7']],arp:[0,1,2,3,3,2,1,0],pad:.03,arpV:.045,arpT:'triangle',bass:.06,kick:0,bars:1},
   action:{bpm:128,ch:[[57,'min'],[53,'maj'],[48,'maj'],[55,'maj']],arp:[0,2,1,2,3,2,1,2],pad:.025,arpV:.04,arpT:'square',bass:.09,kick:.5,bars:1},
 };
+const PROG=[[[0,'maj7'],[-3,'m7'],[-7,'maj7'],[-5,'six']],[[2,'m7'],[-5,'dom7'],[0,'maj7'],[-3,'m7']],[[0,'maj'],[-5,'maj'],[-3,'min'],[-7,'maj']],[[-3,'min'],[-7,'maj'],[0,'maj'],[-5,'maj']],[[0,'sus'],[0,'maj'],[-7,'maj7'],[-5,'dom7']],[[2,'m9'],[-5,'dom7'],[0,'maj7'],[-3,'dom7']],[[-7,'maj7'],[-8,'m7'],[-10,'m7'],[-12,'maj7']]];
+const ARPS=[[0,2,1,3,2,1,3,2],[0,1,2,3,2,1,0,2],[0,2,1,2,3,2,1,2],[0,1,2,3,3,2,1,0],[0,3,1,2,0,2,1,3],[0,0,2,1,3,1,2,1],[3,2,1,0,1,2,3,4]];
+function variant(name,id){const base=SONGS[name]||SONGS.board;if(!id)return base;let h=7;for(const ch of id)h=(h*31+ch.charCodeAt(0))>>>0;const r=()=>(h=(h*1103515245+12345)>>>0)/4294967296;
+  const root=60+Math.floor(r()*7)-3;const pr=PROG[Math.floor(r()*PROG.length)];const types=name==='action'?['square','triangle','sawtooth']:['triangle','sine','triangle'];
+  return Object.assign({},base,{bpm:Math.round(base.bpm*(.88+r()*.26)),ch:pr.map(([o,q])=>[root+o,q]),arp:ARPS[Math.floor(r()*ARPS.length)],arpT:types[Math.floor(r()*types.length)],swing:r()<.25?.12:base.swing||0,bars:r()<.4?2:1})}
 const bgm=TC2.bgm={on:null,want:null,timer:null,next:0,step:0,
-  play(name){bgm.want=name;if(!SONGS[name])name='menu';if(bgm.on===name)return;bgm.stop(true);const a=ctx;if(!a||a.state!=='running'){return}
-    bgm.on=name;bgm.song=SONGS[name];bgm.step=0;bgm.next=a.currentTime+.1;bgm.out=name==='menu'?G.bgmMenu:G.bgmGame;
+  play(name,id){const key=name+':'+(id||'');bgm.want=key;if(bgm.on===key)return;bgm.stop(true);const a=ctx;if(!a||a.state!=='running'){return}
+    bgm.on=key;bgm.song=variant(name,id);bgm.step=0;bgm.next=a.currentTime+.1;bgm.out=name==='menu'?G.bgmMenu:G.bgmGame;bgm.name=name;bgm.id=id;
     bgm.fade=ctx.createGain();bgm.fade.gain.setValueAtTime(0,a.currentTime);bgm.fade.gain.linearRampToValueAtTime(1,a.currentTime+1.5);bgm.fade.connect(bgm.out);bgm.dly=mkDelay(bgm.fade);
     bgm.timer=setInterval(sched,90);sched()},
   stop(keepWant){if(!keepWant)bgm.want=null;clearInterval(bgm.timer);bgm.timer=null;if(bgm.fade&&ctx){const f=bgm.fade;f.gain.setTargetAtTime(0,ctx.currentTime,.25);setTimeout(()=>f.disconnect(),1500)}bgm.on=null}};

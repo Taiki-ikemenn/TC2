@@ -73,7 +73,7 @@ function devs(){const d=$('#devs');if(!d)return;const pad=Object.keys(TC2.pads).
 document.addEventListener('tc2:dev',devs);
 function login(id){const u=TC2.getUser(id);if(!u)return;
   u.settings=Object.assign(TC2.defSettings(),u.settings);u.settings.audio=Object.assign(TC2.defAudio(),u.settings.audio||{});if(u.settings.sfx===false){u.settings.audio.mute=true;delete u.settings.sfx}u.settings.sync=Object.assign(TC2.defSettings().sync,u.settings.sync||{});
-  TC2.user=u;TC2.setLast(id);TC2.devAudio=null;TC2.applySettings();TC2.sfx('start');TC2.bgm.play('menu');
+  TC2.user=u;TC2.setLast(id);TC2.devAudio=null;TC2.applySettings();TC2.sfx('start');
   if(u.link)TC2.cloudInit().then(c=>c&&c.resume(u)).catch(()=>{});
   home();}
 TC2.login=login;
@@ -280,7 +280,7 @@ function settings(sec){curSet=sec||curSet;const u=TC2.user;
     ${row(A.mute?'mute':'vol','ミュート（すべての音を消す）','コントロールセンターからも切り替えられます',tg(A.mute),`data-a="mute"`)}
     ${sl('vol','マスター音量','すべての音の大きさ','master')}
     <div class="secT" style="margin:1.4rem 0 .4rem;font-size:1.1rem">${I('music')}BGM</div>
-    ${sl('music','BGM 全体','','bgm')}${sl('home','メニューのBGM','ホームやショップで流れる曲','bgmMenu',1)}${sl('pad','ゲーム中のBGM','ジャンルごとに曲が変わります','bgmGame',1)}
+    ${sl('music','BGM 全体','BGMはゲーム中だけ流れます','bgm')}${sl('pad','ゲーム中のBGM','ゲームごとに曲が変わります','bgmGame',1)}
     <div class="secT" style="margin:1.4rem 0 .4rem;font-size:1.1rem">${I('sliders')}効果音（SE）</div>
     ${sl('sliders','効果音 全体','','se')}${sl('touch','操作音','カーソル移動・決定・もどる','seUi',1)}${sl('bolt','ゲームの効果音','石を置く音、ジャンプ、爆発など','seGame',1)}${sl('trophy','通知音','トロフィー・コイン・お知らせ','seNotify',1)}${sl('star','起動のサウンドロゴ','','seLogo',1)}
     ${row('star','起動時にサウンドロゴを鳴らす','',tg(A.logoOn),`data-a="logoOn"`)}${row('play','サウンドロゴを聞いてみる','','',`data-a="logoTry"`)}
@@ -383,7 +383,7 @@ TC2.boot=function(){
   const layer=TC2.pushLayer({root:el,nav:false,onBtn:()=>{go();return true}});
   const go=()=>{if(t0!=null)return;TC2.audioInit();el.querySelector('.bp').remove();t0=performance.now();TC2.playLogo()};
   el.addEventListener('pointerdown',go);const kd=e=>{go()};addEventListener('keydown',kd,{once:false});
-  function finish(){done=true;removeEventListener('keydown',kd);TC2.popLayer(layer);el.style.opacity=0;setTimeout(()=>el.remove(),650);TC2.bgm.play('menu');TC2.ensureFocus()}
+  function finish(){done=true;removeEventListener('keydown',kd);TC2.popLayer(layer);el.style.opacity=0;setTimeout(()=>el.remove(),650);TC2.ensureFocus()}
 };
 window.addEventListener('load',()=>{
   TC2.userSelect();if(!/noboot/.test(location.search))TC2.boot();

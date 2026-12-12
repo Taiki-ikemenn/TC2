@@ -115,10 +115,10 @@ TC2.runGame=async function(g,opts){
     if(v==='re')api.restart();if(v==='quit')quit();if(v==='help')help()}
   function help(){const h=(def.help||'').replace(/\{(\w+)\}/g,(m,b)=>TC2.glyph(b));paused=true;const m=TC2.modal(`<h2>あそびかた</h2><div class="desc" style="font-size:1.1rem;line-height:2;max-width:none">${h||esc(g.d)}</div>`,{onClose:()=>{paused=false;TC2.hints(hintsArr)}})}
   function destroyInst(){loops.forEach(f=>f());loops=[];timers.forEach(t=>{clearTimeout(t);clearInterval(t)});timers=[];api._cvs.forEach(o=>o.ro&&o.ro.disconnect());try{inst&&inst.destroy&&inst.destroy()}catch(e){console.warn(e)}inst=null;if(tpadEl){tpadEl.remove();tpadEl=null}api._bars.forEach(x=>x.remove());api._bars=[];touchHeld={};api.msg(null);api.hud(null)}
-  function quit(silent){if(quitting)return;quitting=true;destroyInst();TC2.popLayer(layer);el.remove();TC2.curGame=null;TC2.bgm.play('menu');if(!silent){TC2.refresh();if(TC2.screen==='home'&&TC2.homeCards)TC2.homeCards()}}
+  function quit(silent){if(quitting)return;quitting=true;destroyInst();TC2.popLayer(layer);el.remove();TC2.curGame=null;TC2.bgm.stop();if(!silent){TC2.refresh();if(TC2.screen==='home'&&TC2.homeCards)TC2.homeCards()}}
   function start(){quitting=false;TC2.played(g.id);try{inst=def.create(api)||{}}catch(e){console.error(e);TC2.toast('ゲームでエラーが起きました');}}
   TC2.curGame={g,quit:(s)=>quit(s),resumeHints:()=>TC2.hints(hintsArr),api};
-  TC2.sfx('start');start();TC2.bgm.play(def.bgm||{board:'board',card:'card',puzzle:'puzzle',action:'action'}[g.g]||'board');
+  TC2.sfx('start');start();TC2.bgm.play(def.bgm||{board:'board',card:'card',puzzle:'puzzle',action:'action'}[g.g]||'board',g.id);
 };
 
 /* ================= NPC search ================= */

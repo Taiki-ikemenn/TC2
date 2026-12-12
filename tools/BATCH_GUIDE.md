@@ -7,7 +7,12 @@
 - オンライン対戦（`m` に `'online'`）が50本に届くまでは、ターン制のボードゲームを優先して混ぜる。
 - 50本をこえたら、パズル・アクション・カード・NPC対戦などを増やす。新しいゲームの多くは `price>0`（ショップ）にする（ショップ300本が目標）。
 
-## 2. カタログに追加（js/catalog2.js の末尾）
+## 0. ふたつの作業の流れ（同時に動くので注意）
+- 流れA：ボードゲーム（オンライン対戦）とカードゲーム → カタログは **js/catalog2.js** に追加
+- 流れB：パズルとアクション（ひとり用・NPC・ふたり） → カタログは **js/catalog3.js** に追加
+- id を決める前と push の直前に `git pull --rebase origin main` して、ほかの流れが追加した id とかぶらないか確認する。
+
+## 2. カタログに追加（流れAは js/catalog2.js、流れBは js/catalog3.js の末尾）
 ```js
 TC2_ADD([
  {id:'xxx',t:'日本語タイトル',en:'ENGLISH',g:'board|card|puzzle|action',m:['npc','local','online'|'solo'],pl:'1〜2人',
@@ -32,9 +37,13 @@ python3 tools/test_games.py id1,id2,...,id10 npc 3
 ```
 全部 `ERRORS: []` になること。スクリーンショット（/home/claude/shots/g_<id>.png）も見て、表示がおかしくないか確認。
 
-## 5. 公開
+## 5. 公開（ほかの流れとぶつからないように）
 ```
-python3 tools/release.py 1.N.0 "新しいゲーム10本" "タイトル／タイトル／…"
-git add -A && git commit -m "v1.N.0: +10 games" && git push origin main
+git add games js/catalog2.js js/catalog3.js && git commit -m "add 10 games (wip)"
+git pull --rebase origin main            # ここでほかの流れの公開を取りこむ
+python3 tools/release.py <version.json の次のマイナー版> "新しいゲーム10本" "タイトル／…"
+git add -A && git commit -m "v1.N.0: +10 games (合計 X 本)"
+git -c push.negotiate=true push origin main
 ```
+push が断られたら、最後の release コミットを `git reset --hard HEAD~1` で取り消し、`git pull --rebase origin main` してから release.py をもう一度実行して push する（force push はしない）。
 サイトは version.json を1分ごとに確認しているので、開いている人にもアップデートのお知らせが出る。

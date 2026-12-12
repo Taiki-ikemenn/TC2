@@ -1,6 +1,6 @@
 /* TC2 core: storage, users, input (pad / touch / keyboard), spatial navigation, sound, UI helpers */
 (function(){
-const TC2=window.TC2={ver:'1.77.0',games:{},boards:{}};
+const TC2=window.TC2={ver:'1.78.0',games:{},boards:{}};
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 TC2.$=$;TC2.$$=$$;
 TC2.esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

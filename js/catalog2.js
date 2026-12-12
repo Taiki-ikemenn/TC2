@@ -35,3 +35,17 @@ TC2_ADD([
  {id:'hasami',t:'はさみ将棋',en:'HASAMI SHOGI',g:'board',m:['npc','local','online'],pl:'1〜2人',d:'飛車のように動いて、相手のコマを2つではさんだら取れる。先に5枚取った方の勝ち。',price:300,mo:'rook',pal:['#e2b46e','#2b2f3a','#c0392b','#7a5428'],tc:'#3a2410'},
  {id:'oware',t:'アワレ',en:'OWARE',g:'board',m:['npc','local','online'],pl:'1〜2人',d:'アフリカ生まれのマンカラ。相手側のくぼみを2つか3つにしたら取れる。25個以上取ったら勝ち。',price:400,mo:'pits',pal:['#efd9b4','#e2493f','#f5c23b','#8a5a2e'],tc:'#5a3412'},
 ]);
+
+/* ---- batch 3: more online board games ---- */
+TC2_ADD([
+ {id:'morris',t:'ナインメンズモリス',en:"NINE MEN'S MORRIS",g:'board',m:['npc','local','online'],pl:'1〜2人',d:'9個のコマを置いて動かし、3つ並べて相手のコマを取る、ヨーロッパの古いゲーム。',price:300,mo:'rings',pal:['#d9b27a','#2b2f3a','#f4f1ea','#5a3412'],tc:'#3a2410'},
+ {id:'gobblet',t:'かぶせまるばつ',en:'GOBBLE',g:'board',m:['npc','local','online'],pl:'1〜2人',d:'大きいコマで小さいコマにかぶせられる、まるばつの進化版。',price:200,mo:'blobs',pal:['#f3eee4','#e9821c','#2f5fc4'],tc:'#2b2f3a'},
+ {id:'sim',t:'シム',en:'SIM',g:'board',m:['npc','local','online'],pl:'1〜2人',d:'6つの点に線を引く。自分の色で三角形を作ってしまったら負け。',price:100,mo:'burst',pal:['#eef1f5','#e2493f','#2f5fc4','#2b2f3a'],tc:'#2b2f3a'},
+ {id:'teeko',t:'ティーコ',en:'TEEKO',g:'board',m:['npc','local','online'],pl:'1〜2人',d:'4つのコマで、4つ並べるか正方形を作ったら勝ち。置いたあとは動かして勝負。',price:200,mo:'grid',pal:['#f1e3d0','#2b2f3a','#c0392b'],tc:'#3a2410'},
+ {id:'pentago',t:'ペンタゴ',en:'PENTAGO',g:'board',m:['npc','local','online'],pl:'1〜2人',d:'石を置いたら盤の4分の1を回す。5つ並べたら勝ち。回転で一気に形勢が変わる。',price:400,mo:'grid',pal:['#c94a3a','#22252b','#efece4']},
+ {id:'quarto',t:'クアルト',en:'QUARTO',g:'board',m:['npc','local','online'],pl:'1〜2人',d:'置くコマは相手が選ぶ。4つの特徴のどれかが4つそろえば勝ち。',price:400,mo:'bars',pal:['#efe3cf','#6b3e22','#e8c48a'],tc:'#4a2a14'},
+ {id:'minichess',t:'ミニチェス',en:'MINI CHESS 5×5',g:'board',m:['npc','local','online'],pl:'1〜2人',d:'5×5の盤で遊ぶチェス。すぐに終盤になる、スピード感のある頭脳戦。',price:500,mo:'grid',pal:['#3e2715','#f0d9b5','#b58863'],tc:'#fff'},
+ {id:'konane',t:'コナネ',en:'KONANE',g:'board',m:['npc','local','online'],pl:'1〜2人',d:'ハワイの石取りゲーム。相手を飛びこえて取り、動けなくなった方の負け。',price:300,mo:'grid',pal:['#6e5234','#22252b','#efece4']},
+ {id:'amazons',t:'アマゾン',en:'AMAZONS',g:'board',m:['npc','local','online'],pl:'1〜2人',d:'女王を動かして矢を放ち、相手の行き場をなくす陣取りゲーム。',price:500,mo:'maze',pal:['#e9e2d0','#3a3d44','#e9821c'],tc:'#2b2f3a'},
+ {id:'foxgeese',t:'キツネとガチョウ',en:'FOX & GEESE',g:'board',m:['npc','local','online'],pl:'1〜2人',d:'13羽のガチョウでキツネを囲めるか。キツネは飛びこえてガチョウを取る。',price:300,mo:'blobs',pal:['#9ccf7a','#ffffff','#e9821c'],tc:'#1f3d18'},
+]);

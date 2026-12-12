@@ -55,7 +55,7 @@ function controller(){const el=screen('controller',`<div class="setWrap"><div cl
     ${[['8',255,110,'SELECT'],['9',345,110,'START'],['16',300,150,'HOME']].map(([k,x,y,t])=>`<g data-b="${k}"><rect x="${x-26}" y="${y-10}" width="52" height="20" rx="10" fill="var(--tx3)" opacity=".55"/><text x="${x}" y="${y+4}" text-anchor="middle" font-size="9" font-weight="700" fill="#fff">${t}</text></g>`).join('')}
     <circle cx="230" cy="215" r="34" fill="none" stroke="var(--tx3)" stroke-width="3"/><circle id="stL" cx="230" cy="215" r="16" fill="var(--tx2)"/>
     <circle cx="370" cy="215" r="34" fill="none" stroke="var(--tx3)" stroke-width="3"/><circle id="stR" cx="370" cy="215" r="16" fill="var(--tx2)"/>
-   </svg><div style="text-align:center;color:var(--tx2)">ボタンを押すと光ります</div>
+   </svg><div style="text-align:center;color:var(--tx2)">ボタンを押すと光ります</div><pre id="ctlRaw" style="white-space:pre-wrap;font-size:.85rem;color:var(--tx3);text-align:center;margin-top:.6rem"></pre>
    <div class="btns" style="justify-content:center"><button class="nv btnS glass" data-vib data-first>${I('bolt')}振動テスト</button><button class="nv btnS glass" data-set>${I('gear')}操作の設定</button></div></div>
    <div class="setBody glass scroll"><h2>キーボード</h2><div id="kbState" style="color:var(--tx2);margin-bottom:1rem"></div>
    ${[['矢印 / WASD','移動'],['Enter / Space / Z','決定（A）'],['Esc / X / Backspace','もどる（B）'],['C','Xボタン'],['V','Yボタン'],['Q / E','L / R'],['P','ポーズ'],['Tab','スクリーンショット（ゲーム中）'],['H','コントロールセンター']].map(([k,v])=>`<div class="srow" data-k="${k}"><span class="st"><b>${k}</b></span><span class="sv">${v}</span></div>`).join('')}</div></div>`,
@@ -69,6 +69,7 @@ function controller(){const el=screen('controller',`<div class="setWrap"><div cl
     const sig=pads.map(p=>p.id).join('|');if(L.dataset.sig!==sig){L.dataset.sig=sig;L.innerHTML=pads.length?pads.map((p,i)=>`<div class="srow"><span class="si">${I('pad')}</span><span class="st"><b>コントローラー ${i+1}</b><small>${esc(p.id)}</small></span><span class="sv" style="color:var(--ok)">接続中</span></div>`).join(''):`<div class="srow"><span class="si">${I('pad')}</span><span class="st"><b>コントローラーがつながっていません</b><small>Bluetoothでつないだら、どれかのボタンを押してください</small></span></div>`}
     const p=pads[0];$$('#ctlPad [data-b]').forEach(g=>{const on=p&&p.buttons[+g.dataset.b]&&p.buttons[+g.dataset.b].pressed;const sh=g.tagName==='g'?g.firstElementChild:g;sh.setAttribute('fill',on?'#e9821c':'var(--tx3)');sh.setAttribute('opacity',on?'1':'.55')});
     if(p){$('#stL').setAttribute('cx',230+p.axes[0]*18);$('#stL').setAttribute('cy',215+p.axes[1]*18);$('#stR').setAttribute('cx',370+(p.axes[2]||0)*18);$('#stR').setAttribute('cy',215+(p.axes[3]||0)*18)}
+    const raw=$('#ctlRaw');if(raw)raw.textContent=pads.map((g,i)=>`#${i+1} mapping:${g.mapping||'なし'}  押しているボタン:[${g.buttons.map((b,j)=>b.pressed?j:null).filter(x=>x!=null).join(',')}]  スティック:[${g.axes.map(a=>a.toFixed(1)).join(' ')}]`).join('\n')||'';
     const ks=$('#kbState');if(ks)ks.textContent=TC2.kbSeen?('キーボード：つながっています'+(Object.keys(kbKeys).length?'　押しているキー：'+Object.keys(kbKeys).join(' '):'')):'キーボード：キーを押すと認識します';
     ctlRAF=requestAnimationFrame(loop)};loop();
   TC2.hints([['b','ホーム']]);TC2.setBg(TC2_ART.welcome)}

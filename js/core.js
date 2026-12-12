@@ -1,6 +1,6 @@
 /* TC2 core: storage, users, input (pad / touch / keyboard), spatial navigation, sound, UI helpers */
 (function(){
-const TC2=window.TC2={ver:'1.5.2',games:{},boards:{}};
+const TC2=window.TC2={ver:'1.5.3',games:{},boards:{}};
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 TC2.$=$;TC2.$$=$$;
 TC2.esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -90,7 +90,7 @@ function pollPads(t){
   for(const gp of pads){if(!gp)continue;
     const st=pstate[gp.index]||(pstate[gp.index]={b:{},rep:{}});
     const cur={};
-    const M=isNin(gp.id)?PMN:PM;gp.buttons.forEach((bt,i)=>{const n=M[i];if(n)cur[n]=cur[n]||bt.pressed||bt.value>.5});
+    const M=(TC2.user&&TC2.user.settings.swapAB)||(!TC2.user&&TC2.devSwap)?PMN:PM;gp.buttons.forEach((bt,i)=>{const n=M[i];if(n)cur[n]=cur[n]||bt.pressed||bt.value>.5});
     if(gp.mapping!=='standard'){const hat=gp.axes[9];if(hat!=null&&hat>=-1.05&&hat<=1.05&&Math.abs(hat-1.2857)>.1){const d=Math.round((hat+1)/2*7);if([7,0,1].includes(d))cur.up=true;if([1,2,3].includes(d))cur.right=true;if([3,4,5].includes(d))cur.down=true;if([5,6,7].includes(d))cur.left=true}}
     const ax=gp.axes[0]||0,ay=gp.axes[1]||0;
     if(ax<-.5)cur.left=true;if(ax>.5)cur.right=true;if(ay<-.5)cur.up=true;if(ay>.5)cur.down=true;

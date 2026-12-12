@@ -300,6 +300,7 @@ function settings(sec){curSet=sec||curSet;const u=TC2.user;
      <div class="secT" style="margin:1.6rem 0 .6rem;font-size:1.15rem">${I('edit')}アップデートログ</div>
      ${(U.log||[]).map(e=>`<div class="nv srow" style="align-items:flex-start"><span class="si">${I(TC2.verCmp(e.v,TC2.ver)>0?'dl':'check')}</span><span class="st"><b>バージョン ${esc(e.v)}　<span style="color:var(--tx3);font-weight:400;font-size:.9rem">${esc(e.date||'')}</span></b><small style="line-height:1.8;font-size:.95rem;color:var(--tx2)">${(e.items||[]).map(x=>'・'+esc(x)).join('<br>')}</small></span></div>`).join('')||'<div class="empty">ログを読み込んでいます</div>'}`}
   if(curSet==='control'){sb.innerHTML=`<h2>操作</h2>${row('pad','ボタンの表示','A/B 式 か ○× 式',{auto:'自動',switch:'Switch',xbox:'Xbox',ps:'○ × △ □'}[S.glyph],`data-a="glyph"`)}
+    ${row('swap','AとBを入れかえる','決定ともどるが逆になるときにONにします（Switchのコントローラーなど）',tg(!!S.swapAB),`data-a="swapAB"`)}
     ${row('touch','画面のタッチ操作パッド','アクションゲームで表示',{auto:'自動',on:'いつも表示',off:'表示しない'}[S.tpad],`data-a="tpad"`)}
     <div style="margin-top:1.4rem;line-height:2;color:var(--tx2);font-size:1rem"><b style="color:var(--tx)">コントローラー</b>　十字キー/スティック: 移動　${TC2.glyph('a')} 決定　${TC2.glyph('b')} もどる　${TC2.glyph('l')}${TC2.glyph('r')} タブ切替　−（SELECT）: コントロールセンター　L+R同時: スクリーンショット（ゲーム中）<br>
     <b style="color:var(--tx)">キーボード</b>　矢印 / WASD: 移動　Enter・Space・Z: 決定　Esc・X: もどる　C / V: X / Y ボタン　Q / E: L / R　H: コントロールセンター　P: ポーズ<br>
@@ -330,6 +331,7 @@ function settings(sec){curSet=sec||curSet;const u=TC2.user;
     if(a==='updApply'){TC2.upd.apply()}
     if(a==='autoUpd'){S.autoUpd=S.autoUpd===false;TC2.touch();rerender()}
     if(a==='glyph'){const o=['auto','switch','xbox','ps'];S.glyph=o[(o.indexOf(S.glyph)+1)%3];TC2.touch();rerender()}
+    if(a==='swapAB'){S.swapAB=!S.swapAB;TC2.touch();rerender()}
     if(a==='tpad'){const o=['auto','on','off'];S.tpad=o[(o.indexOf(S.tpad)+1)%3];TC2.touch();rerender()}
     if(a==='link'||a==='relink')TC2.linkFlow();
     if(a==='setpw')TC2.setPasswordFlow();
@@ -378,7 +380,7 @@ TC2.controlCenter=function(){
 /* ================= BOOT ================= */
 TC2.boot=function(){
   const lu=TC2.index.last&&TC2.getUser(TC2.index.last);
-  if(lu&&lu.settings){TC2.devAudio=Object.assign(TC2.defAudio(),lu.settings.audio||{});if(lu.settings.theme==='dark')document.documentElement.dataset.theme='dark'}
+  if(lu&&lu.settings){TC2.devSwap=!!lu.settings.swapAB;TC2.devAudio=Object.assign(TC2.defAudio(),lu.settings.audio||{});if(lu.settings.theme==='dark')document.documentElement.dataset.theme='dark'}
   const el=document.createElement('div');el.id='boot';el.innerHTML='<canvas></canvas><div class="bp">ボタンを押すか、画面をタップしてスタート</div>';document.body.appendChild(el);
   const cv=el.querySelector('canvas'),c=cv.getContext('2d');let t0=null,done=false,start=performance.now();
   const dark=document.documentElement.dataset.theme==='dark';

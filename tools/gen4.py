@@ -50,6 +50,37 @@ for n,pt,wr,k in LT:
     d = f'{n}×{n}のライトを全部消すパズル。押すと{PN[pt]}の形で切りかわる。' + ('盤はループ。' if wr else '') + (f'{k}色が順に回る。' if k>2 else '')
     add(id,t,f'LIGHTS {PE[pt]} {n}','puzzle',['solo'],d,'lights',dict(n=n,pat=pt,wrap=wr,col=k),mo='grid',pal=random.choice(DARK))
 
+# ---- group 2: puzzles ----
+for w,h,o,pic,t,en in [(3,3,'row',0,'スライド3×3','SLIDE 8'),(5,5,'row',0,'スライド24','SLIDE 24'),(6,6,'row',0,'スライド35','SLIDE 35'),(4,3,'row',0,'よこながスライド','WIDE SLIDE'),
+  (4,4,'snake',0,'ぐるぐるスライド','SPIRAL SLIDE'),(4,4,'rev',0,'さかさスライド','REVERSE SLIDE'),(4,4,'row',1,'いろスライド','COLOR SLIDE'),(5,5,'row',1,'いろスライド5×5','COLOR SLIDE 5')]:
+    add(f'sl_{w}{h}{o}{pic}',t,en,'puzzle',['solo'],f'{w}×{h}のスライドパズル。'+('外側からぐるぐるの順にならべる。' if o=='snake' else '大きい順にならべる。' if o=='rev' else '色のグラデーションをつなげる。' if pic else '数字を順番にならべる。'),'slide',dict(w=w,h=h,order=o,pic=pic),mo='grid')
+for n,ho,dg,t,en in [(4,6,0,'ミニナンプレ やさしい','MINI SUDOKU EASY'),(4,10,0,'ミニナンプレ','MINI SUDOKU'),(4,9,1,'ミニナンプレ対角','MINI SUDOKU X'),(6,14,0,'ナンプレ6 やさしい','SUDOKU 6 EASY'),(6,20,0,'ナンプレ6','SUDOKU 6'),(6,24,0,'ナンプレ6 むずかしい','SUDOKU 6 HARD'),
+  (9,36,0,'ナンプレ入門','SUDOKU STARTER'),(9,48,0,'ナンプレ上級','SUDOKU HARD'),(9,54,0,'ナンプレ達人','SUDOKU EXPERT'),(9,44,1,'対角ナンプレ','SUDOKU X')]:
+    add(f'su_{n}_{ho}{"x" if dg else ""}',t,en,'puzzle',['solo'],f'{n}×{n}の数字パズル。'+('対角線にも同じ数字が入らない。' if dg else '')+'問題は毎回自動で作られる。','sudokuf',dict(n=n,holes=ho,diag=dg),mo='grid',pal=['#f6f3ec','#2b2f3a','#2f5fc4','#2b2f3a'])
+for w,h,m,wr,t,en in [(8,8,8,0,'地雷さがし 入門','MINES STARTER'),(9,9,12,0,'地雷さがし かんたん','MINES EASY'),(12,10,22,0,'地雷さがし ふつう','MINES NORMAL'),(16,10,32,0,'地雷さがし ワイド','MINES WIDE'),(16,12,40,0,'地雷さがし むずかしい','MINES HARD'),
+  (16,12,48,0,'地雷さがし 上級','MINES EXPERT'),(6,6,7,0,'ミニ地雷','MINI MINES'),(10,10,25,0,'地雷さがし 密集','DENSE MINES'),(20,12,45,0,'地雷さがし 大盤','BIG MINES'),
+  (8,8,10,1,'ループ地雷 かんたん','TORUS MINES EASY'),(10,10,18,1,'ループ地雷','TORUS MINES'),(12,10,26,1,'ループ地雷 むずかしい','TORUS MINES HARD'),(7,12,14,0,'たて地雷','TALL MINES'),(14,8,30,0,'地雷さがし ぎっしり','PACKED MINES')]:
+    add(f'mi_{w}{h}_{m}{"w" if wr else ""}',t,en,'puzzle',['solo'],f'{w}×{h}に地雷{m}こ。'+('盤のはしがつながったループ盤。' if wr else '')+'数字をたよりに安全なマスを開ける。','minesf',dict(w=w,h=h,m=m,wrap=wr),mo='grid',pal=random.choice(DARK))
+for n,go,fb,rk,bs,t,en in [(3,256,0,0,2,'ミニ2048','MINI 2048'),(5,4096,0,0,2,'ワイド2048','WIDE 2048'),(6,8192,0,0,2,'ビッグ2048','BIG 2048'),(4,1024,0,0,2,'1024','1024'),(4,2048,0,2,2,'岩あり2048','ROCK 2048'),
+  (5,2048,0,4,2,'岩だらけ2048','ROCKY 2048'),(4,233,1,0,1,'フィボナッチ合体','FIBONACCI MERGE'),(5,987,1,0,1,'フィボナッチ合体5','FIBONACCI MERGE 5'),(4,3072,0,0,3,'3072','THREES MERGE'),(4,2560,0,0,5,'5の合体','FIVES MERGE')]:
+    add(f'mg_{n}_{go}_{rk}',t,en,'puzzle',['solo'],f'{n}×{n}の盤でタイルを合体させて{go}をめざす。'+(f'岩{rk}こが道をふさぐ。' if rk else '')+('フィボナッチ数どうしで合体。' if fb else ''),'merge',dict(n=n,goal=go,fib=fb,rocks=rk,base=bs),mo='grid',pal=['#f5efe3','#e9821c','#f5c23b','#5a4a3a'])
+for c,r,st,tl,vs,t,en in [(4,3,2,0,0,'しんけいすいじゃく12','PAIRS 12'),(5,4,2,0,0,'しんけいすいじゃく20','PAIRS 20'),(6,5,2,0,0,'しんけいすいじゃく30','PAIRS 30'),(8,5,2,0,0,'しんけいすいじゃく40','PAIRS 40'),(6,6,2,0,0,'しんけいすいじゃく36','PAIRS 36'),
+  (4,4,2,40,0,'タイムアタックペア','TIME PAIRS'),(6,4,2,60,0,'タイムアタックペア24','TIME PAIRS 24'),(6,3,3,0,0,'3枚そろえ18','TRIPLES 18'),(6,4,3,0,0,'3枚そろえ24','TRIPLES 24'),(8,3,4,0,0,'4枚そろえ','QUADS'),
+  (4,4,2,0,1,'たいせんペア','VS PAIRS'),(6,4,2,0,1,'たいせんペア24','VS PAIRS 24'),(6,5,2,0,1,'たいせんペア30','VS PAIRS 30'),(6,3,3,0,1,'たいせん3枚','VS TRIPLES')]:
+    add(f'pr_{c}{r}_{st}_{tl}_{vs}',t,en,'puzzle',['npc'] if vs else ['solo'],f'{c*r}枚のカードで{st}枚ずつそろえる記憶ゲーム。'+(f'{tl}秒以内に。' if tl else '')+('NPCと取りあう。' if vs else ''),'pairs',dict(c=c,r=r,set=st,time=tl,vs=vs),mo='rings')
+for n,md,sh,t,en in [(3,'up',0,'数字タッチ9','NUMBER TOUCH 9'),(4,'up',0,'数字タッチ16','NUMBER TOUCH 16'),(5,'up',0,'数字タッチ25','NUMBER TOUCH 25'),(6,'up',0,'数字タッチ36','NUMBER TOUCH 36'),(7,'up',0,'数字タッチ49','NUMBER TOUCH 49'),
+  (4,'down',0,'さかさ数字タッチ','COUNTDOWN TOUCH'),(5,'down',0,'さかさ数字タッチ25','COUNTDOWN TOUCH 25'),(5,'alt',0,'赤青数字タッチ','RED BLUE TOUCH'),(6,'alt',0,'赤青数字タッチ36','RED BLUE TOUCH 36'),
+  (3,'up',1,'シャッフル数字タッチ9','SHUFFLE TOUCH 9'),(4,'up',1,'シャッフル数字タッチ','SHUFFLE TOUCH'),(5,'up',1,'シャッフル数字タッチ25','SHUFFLE TOUCH 25')]:
+    add(f'nt_{n}{md}{sh}',t,en,'puzzle',['solo'],f'{n}×{n}の数字を'+('大きい順' if md=='down' else '赤青交互' if md=='alt' else '順番')+'にすばやくタッチ。'+('押すたびに数字が入れかわる。' if sh else ''),'numtouch',dict(n=n,mode=md,shuf=sh),mo='grid',pal=['#f6f4ee','#2b2f3a','#e2493f','#2b2f3a'])
+for d,pg,aj,t,en in [(3,3,0,'ハノイの塔3','HANOI 3'),(5,3,0,'ハノイの塔5','HANOI 5'),(6,3,0,'ハノイの塔6','HANOI 6'),(7,3,0,'ハノイの塔7','HANOI 7'),(8,3,0,'ハノイの塔8','HANOI 8'),(6,4,0,'4本ハノイ','FOUR PEG HANOI'),(4,3,1,'となりハノイ','ADJACENT HANOI'),(5,3,1,'となりハノイ5','ADJACENT HANOI 5')]:
+    add(f'hn_{d}_{pg}_{aj}',t,en,'puzzle',['solo'],f'{d}まいの円盤を右の棒へ移す。'+(f'棒が{pg}本。' if pg>3 else '')+('となりの棒にしか動かせない。' if aj else ''),'hanoi',dict(d=d,pegs=pg,adj=aj),mo='bars')
+for bd,dg,t,en in [('english',0,'ペグソリテア','PEG SOLITAIRE'),('french',0,'フランス式ペグ','FRENCH PEGS'),('cross',0,'ミニ十字ペグ','MINI CROSS PEGS'),('plus',1,'ちびペグ','TINY PEGS'),('diamond',0,'ダイヤペグ','DIAMOND PEGS'),
+  ('square',1,'四角ペグ','SQUARE PEGS'),('tri5',0,'三角ペグ','TRIANGLE PEGS'),('tri6',0,'三角ペグ21','TRIANGLE PEGS 21'),('wiegleb',0,'大十字ペグ','BIG CROSS PEGS'),('asym',0,'ゆがみペグ','ASYMMETRIC PEGS'),('english',1,'ななめペグ','DIAGONAL PEGS')]:
+    add(f'pg_{bd}{dg}',t,en,'puzzle',['solo'],'ピンを飛びこえて取っていき、最後の1本をめざす。'+('ななめにも飛べる。' if dg else ''),'peg',dict(board=bd,diag=dg),mo='pawns')
+for L,K,dp,T,t,en in [(3,5,0,8,'いろあて3','CODE 3'),(4,6,0,10,'いろあて','CODE BREAKER'),(4,6,1,10,'いろあて かぶりあり','CODE BREAKER DUP'),(5,8,0,12,'いろあて5','CODE 5'),(5,8,1,12,'いろあて5 かぶりあり','CODE 5 DUP'),
+  (4,8,0,9,'いろあて 8色','CODE 8 COLORS'),(3,6,1,7,'いろあて ミニ','MINI CODE'),(6,8,1,14,'いろあて6','CODE 6'),(4,5,1,8,'いろあて はやうち','QUICK CODE')]:
+    add(f'cb_{L}{K}{dp}{T}',t,en,'puzzle',['solo'],f'{K}色から作られた{L}けたの色の並びを{T}回以内に当てる推理ゲーム。'+('同じ色が入ることもある。' if dp else ''),'codebreak',dict(len=L,colors=K,dup=dp,tries=T),mo='rings')
+
 N = int(sys.argv[1]) if len(sys.argv) > 1 else len(E)
 out = E[:N]
 js = '/* ファミリー型ゲーム（tools/gen4.py で生成） */\nTC2_ADD(' + json.dumps(out, ensure_ascii=False, separators=(',',':')).replace('},{','},\n{') + ');\n'

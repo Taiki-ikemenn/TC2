@@ -10,7 +10,7 @@ with sync_playwright() as p:
     pg.on('console',lambda m:errs.append(m.type+' '+m.text) if m.type=='error' and 'fonts' not in m.text else None)
     pg.goto('http://localhost:8765/?noboot');pg.wait_for_timeout(800)
     pg.evaluate("""()=>{const u=TC2.newUser('テスト',0);u.coins=99999;TC2.saveUser(u,true);TC2.login(u.id);for(const g of TC2_CATALOG)u.owned[g.id]=1;TC2.touch()}""")
-    pg.wait_for_timeout(500)
+    pg.wait_for_timeout(2000)
     for gid in ids:
         errs.clear()
         pg.evaluate(f"TC2.runGame(TC2.byId('{gid}'),{{mode:'{mode}',level:2}})")

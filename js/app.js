@@ -260,7 +260,7 @@ TC2.played=function(gid){const u=TC2.user;u.recent=[gid,...(u.recent||[]).filter
 
 /* ================= SETTINGS ================= */
 let curSet='user';let slide=()=>{};
-const SN=[['user','ユーザー','user'],['account','たいアカウント連携','link'],['display','画面','screen'],['sound','サウンド','vol'],['control','操作','pad'],['data','セーブデータ','save'],['update','ソフトウェアアップデート','dl'],['system','システム','chip']];
+const SN=[['user','ユーザー','user'],['account','たいアカウント連携','link'],['display','画面','screen'],['sound','サウンド','vol'],['control','操作','pad'],['data','セーブデータ','save'],['access','見やすさ','screen'],['game','ゲーム','pad'],['notice','お知らせ','bell'],['clock','時計と日付','clock'],['home','ホーム','home'],['privacy','プライバシー','shield'],['update','ソフトウェアアップデート','dl'],['system','システム','chip']];
 function settings(sec){curSet=sec||curSet;const u=TC2.user;
   const el=show('settings',`${topbar('')}<div class="setWrap"><div class="setNav">${SN.map(([k,t,ic])=>`<button class="nv sn ${k===curSet?'on':''}" data-sn="${k}" ${k===curSet?'data-first':''}>${I(ic)}${t}${k==='update'&&TC2.upd&&TC2.upd.available?'<span class="dotN"></span>':''}</button>`).join('')}</div>
     <div class="setBody glass scroll" id="sb"></div></div>`,{onBack:()=>home(),onDir:(d,el)=>{if(el&&el.dataset.sl&&(d==='left'||d==='right')){slide(el.dataset.sl,d==='right'?.1:-.1);return true}}});
@@ -310,6 +310,7 @@ function settings(sec){curSet=sec||curSet;const u=TC2.user;
     <b style="color:var(--tx)">キーボード</b>　矢印 / WASD: 移動　Enter・Space・Z: 決定　Esc・X: もどる　C / V: X / Y ボタン　Q / E: L / R　H: コントロールセンター　P: ポーズ<br>
     <b style="color:var(--tx)">タッチ</b>　タップで選択、選ばれたものをもう一度タップで決定。右上のアイコンからコントロールセンター</div>`}
   if(curSet==='data'){const ids=Object.keys(u.stats);sb.innerHTML=`<h2>セーブデータ</h2>${ids.length?ids.map(id=>{const g=TC2.byId(id),s=u.stats[id];return g?row('save',esc(g.t),`${s.plays}回プレイ・${s.wins}勝${s.best!=null?'・ベスト '+esc(s.best):''}・${ago(s.last)}`,I('trash'),`data-del="${id}"`):''}).join(''):'<div class="empty">まだ記録がありません</div>'}`}
+  if(TC2.OPTS&&TC2.OPTS[curSet]){const [tt,L]=TC2.OPTS[curSet];const x2=S.x2||{};sb.innerHTML=`<h2>${tt}</h2>`+L.map(([k,t,sub,ch])=>row('sliders',t,sub,ch[x2[k]||0],`data-a="o:${k}"`)).join('')}
   if(curSet==='system'){sb.innerHTML=`<h2>システム</h2>${row('chip','TC2 バージョン','',TC2.ver)}${row('grid','ゲーム数','',`${CAT.length} 本（オンライン ${CAT.filter(g=>g.m.includes('online')).length}）`)}
     ${row('signal','オンライン',TC2.cloudOK?'接続しています':'未接続',TC2.cloudOK?'OK':'—')}${row('tablet','このデバイスのユーザー','',TC2.users().length+' 人')}`}
   $$('[data-a]',sb).forEach(b=>b.addEventListener('click',()=>act(b.dataset.a)));
@@ -325,6 +326,7 @@ function settings(sec){curSet=sec||curSet;const u=TC2.user;
     if(a==='edit')userForm('なまえとアイコン',u,(n,av)=>{u.name=n;u.avatar=av;TC2.touch();rerender()});
     if(a==='switch')TC2.userSelect();
     if(a==='del'){if(await TC2.confirm('このユーザーを削除しますか？','このデバイスのデータが消えます','削除する','やめる')){TC2.deleteUser(u.id);TC2.userSelect()}}
+    if(a&&a.startsWith('o:')){const k=a.slice(2);const L=Object.values(TC2.OPTS).flatMap(x=>x[1]);const it=L.find(x=>x[0]===k);S.x2=S.x2||{};S.x2[k]=((S.x2[k]||0)+1)%it[3].length;TC2.touch();TC2.applySettings();TC2.sfx('ok');rerender();return}
     if(a==='theme'){S.theme=S.theme==='dark'?'light':'dark';TC2.touch();TC2.applySettings();rerender()}
     if(a==='scale'){const o=[1,1.12,0.9];S.scale=o[(o.indexOf(S.scale||1)+1)%3];TC2.touch();TC2.applySettings();rerender()}
     if(a==='full')toggleFull();

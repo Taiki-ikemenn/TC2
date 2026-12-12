@@ -73,7 +73,7 @@ async function askAmount(name){return TC2.choose(`${esc(name)} さんにコイ�
 // gifts received + presence
 async function tick(){const u=TC2.user;if(!u)return;
   if(u.giftLog&&u.giftLog.length){const g=u.giftLog.splice(0);g.forEach(x=>TC2.toast(`${I('gift')} ${esc(x.from)} さんから ${x.n} コインが届きました`));TC2.touch()}
-  const c=await cloud().catch(()=>null);if(!c)return;c.presence(TC2.curGame?TC2.curGame.g.t:'');
+  const c=await cloud().catch(()=>null);if(!c)return;c.presence(TC2.curGame&&TC2.opt('presence')!==1?TC2.curGame.g.t:'');
   try{const gs=await c.myGifts();for(const g of gs){const n=await c.takeGift(g.id);if(n){TC2.addCoins(n,`${g.fromName} さんからのプレゼント`,true)}}}catch(e){}}
 setInterval(tick,60000);setTimeout(tick,4000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
 

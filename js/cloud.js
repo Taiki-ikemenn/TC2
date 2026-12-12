@@ -95,7 +95,7 @@ const api = {
   me() { const au = auth.currentUser; return au && TC2.user && TC2.user.link && au.uid === TC2.user.link.uid ? au.uid : null; },
   async rankSubmit(gid, score, mode) { const uid = api.me(); if (!uid || score == null) return false; const ref = doc(db, 'tc2_rank', gid + '_' + uid);
     const s = await getDoc(ref); if (s.exists()) { const o = s.data().score; if (mode === 'low' ? score >= o : score <= o) return false; }
-    await setDoc(ref, { g: gid, uid, name: TC2.user.name, avatar: TC2.user.avatar, score, mode, t: Date.now() }); return true; },
+    await setDoc(ref, { g: gid, uid, name: TC2.opt && TC2.opt('rankName') === 1 ? 'プレイヤー' : TC2.user.name, avatar: TC2.user.avatar, score, mode, t: Date.now() }); return true; },
   async rankList(gid) { const q = query(collection(db, 'tc2_rank'), where('g', '==', gid), limit(200)); const r = await getDocs(q); const a = []; r.forEach(d => a.push(d.data())); return a; },
   async myCode() { const uid = api.me(); if (!uid) return null; let code = TC2.user.fcode; if (!code) { const ch = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let h = 0; for (const c of uid) h = (h * 31 + c.charCodeAt(0)) >>> 0; code = ''; for (let i = 0; i < 8; i++) { code += ch[(h + i * 7919) % ch.length]; h = (h * 1103515245 + 12345) >>> 0; } TC2.user.fcode = code; TC2.touch(); }
     await setDoc(doc(db, 'tc2_fcode', code), { uid, name: TC2.user.name, avatar: TC2.user.avatar, t: Date.now() }); return code; },

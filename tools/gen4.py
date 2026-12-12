@@ -178,6 +178,171 @@ for tp,wr,ps,t,en,dd in [('golf',0,1,'ゴルフ','GOLF SOLITAIRE','台札と1ち
     ('acesup',0,1,'エースアップ','ACES UP','同じマークの弱いカードを捨てていく。'),('pyramid',0,2,'ピラミッド 2回めくり','PYRAMID TWO PASS','山札を2回までめくれる。'),('golf',1,1,'ゴルフ れんぞく','GOLF STREAK','連続で取るほど高得点のゴルフ。')]:
     add(f'so_{tp}_{wr}_{ps}' + ('b' if t.endswith('れんぞく') else ''),t,en,'card',['solo'],dd,'soli',dict(type=tp,wrap=wr,passes=ps),mo='domino',pal=['#2f6f5a','#ffffff','#e2493f','#ffffff'])
 
+# ---- group 6: 3D ----
+D3=[]
+for lanes,sp,col,sky,gnd,t,en in [(3,1,'#e9821c','#bfe3f7','#8fcf7a','3Dラン','3D RUN'),(3,1.3,'#2f9ec4','#f7d9bf','#e0c08a','3Dラン さばく','3D RUN DESERT'),(5,1.1,'#9b6fd6','#cfe8f7','#a8d8a0','3Dラン ワイド','3D RUN WIDE'),(3,1.6,'#e2493f','#d8d0f2','#b8a8e0','3Dラン ハイパー','3D RUN HYPER'),
+  (4,1.2,'#3fa56a','#ffe4c8','#f0b888','3Dラン ゆうやけ','3D RUN SUNSET'),(3,.85,'#f5c23b','#d8f0ff','#c8e8ff','3Dラン ゆきみち','3D RUN SNOW'),(5,1.45,'#e9821c','#c8f0e0','#80c8a0','3Dラン ワイドハード','3D RUN WIDE HARD'),(4,1,'#e07bb0','#f8e0ee','#e8b8d0','3Dラン さくら','3D RUN SAKURA'),(3,2,'#2b2f3a','#e8e8e8','#bcbcbc','3Dラン ゴースト','3D RUN GHOST')]:
+    D3.append((t,en,dict(t='run',lanes=lanes,sp=sp,col=col,sky=sky,ground=gnd),'走って、とんで、コインを集める3Dランゲーム。'))
+for lanes,sp,nt,t,en in [(3,1,0,'3Dドライブ','3D DRIVE'),(4,1.2,0,'3Dドライブ 4車線','3D DRIVE FOUR'),(5,1.3,0,'3Dドライブ ワイド','3D DRIVE WIDE'),(3,1,1,'3Dナイトドライブ','3D NIGHT DRIVE'),(4,1.3,1,'3Dナイトドライブ 4車線','3D NIGHT DRIVE FOUR'),(3,1.7,0,'3Dドライブ ターボ','3D DRIVE TURBO'),(5,1.5,1,'3Dナイトハイウェイ','3D NIGHT HIGHWAY'),(2,1.4,0,'3Dドライブ 2車線','3D DRIVE TWO LANE'),(4,.9,0,'3Dドライブ のんびり','3D DRIVE EASY')]:
+    D3.append((t,en,dict(t='drive',lanes=lanes,sp=sp,night=nt),'3Dの道路で車をよけて走る。'+('夜道はライトだけがたより。' if nt else '')))
+for sp,bg,wl,rg,t,en in [(1,'#1a1d38','#3a4a8a','#7fd0ff','3Dトンネル','3D TUNNEL'),(1.3,'#2a1530','#7a3a6a','#ffb0d8','3Dトンネル ピンク','3D TUNNEL PINK'),(1.6,'#0e2a24','#2a7a6a','#a0ffe0','3Dトンネル ハイパー','3D TUNNEL HYPER'),(.8,'#1e2a40','#4a6a9a','#ffe08a','3Dトンネル やさしい','3D TUNNEL EASY'),
+  (1.2,'#30200e','#8a5a2a','#ffd08a','3Dトンネル こはく','3D TUNNEL AMBER'),(1.9,'#101010','#3a3a3a','#ffffff','3Dトンネル モノクロ','3D TUNNEL MONO'),(1.4,'#10203a','#2a5aa0','#80ffff','3Dトンネル ブルー','3D TUNNEL BLUE'),(1.1,'#2a3a10','#5a8a2a','#e0ff80','3Dトンネル もり','3D TUNNEL FOREST')]:
+    D3.append((t,en,dict(t='tunnel',sp=sp,bg=bg,wall=wl,ring=rg),'回るトンネルの中をとびぬけ、ブロックをよける。'))
+for n,dk,st,tl,wc,fl,t,en in [(6,0,0,0,'#c9b48a','#7fa86a','3Dめいろ ミニ','3D MAZE MINI'),(9,0,0,0,'#c9b48a','#7fa86a','3Dめいろ','3D MAZE'),(12,0,0,0,'#b8c8d8','#8a9aaa','3Dめいろ 大','3D MAZE BIG'),(8,1,0,0,'#8a7a6a','#3a3a3a','3Dやみめいろ','3D DARK MAZE'),
+  (11,1,0,0,'#8a7a6a','#3a3a3a','3Dやみめいろ 大','3D DARK MAZE BIG'),(8,0,4,0,'#e0b8b8','#a8c8a0','3Dほしあつめめいろ','3D STAR MAZE'),(10,0,6,0,'#b8d0e0','#a0b8a0','3Dほしあつめめいろ 大','3D STAR MAZE BIG'),(8,0,0,90,'#c9b48a','#7fa86a','3Dめいろ 90秒','3D MAZE 90 SEC'),
+  (10,1,3,0,'#7a6a8a','#2a2a3a','3Dやみほしめいろ','3D DARK STAR MAZE'),(15,0,0,0,'#d8c8a8','#90b080','3Dめいろ 特大','3D MAZE HUGE')]:
+    D3.append((t,en,dict(t='maze',n=n,dark=dk,stars=st,time=tl,wallc=wc,floor=fl),'3Dの迷路を歩いてゴールへ。'+('暗くて少し先しか見えない。' if dk else '')+(f'星{st}こを集めてから。' if st else '')+(f'{tl}秒以内に。' if tl else '')))
+for sz,ho,tl,t,en in [(7,0,60,'3Dころころ','3D ROLL'),(9,0,60,'3Dころころ ワイド','3D ROLL WIDE'),(7,1,60,'3Dころころ あなあき','3D ROLL HOLES'),(9,2,60,'3Dころころ あなだらけ','3D ROLL MANY HOLES'),(5,1,45,'3Dころころ ミニ','3D ROLL MINI'),(11,1,90,'3Dころころ ビッグ','3D ROLL BIG'),(7,2,30,'3Dころころ 30秒','3D ROLL 30 SEC'),(9,1,120,'3Dころころ マラソン','3D ROLL MARATHON')]:
+    D3.append((t,en,dict(t='roll',size=sz,holes=ho,time=tl),'台をかたむけてボールを転がし、宝石を集める。'+('穴に注意。' if ho else '')))
+for sp,w,bg,t,en in [(1,3,'#f3e6d8','3Dタワーつみ','3D STACK'),(1.4,3,'#e0ecf5','3Dタワーつみ はやい','3D STACK FAST'),(1,2,'#eef3e0','3Dタワーつみ ほそい','3D STACK THIN'),(.8,4,'#f5e0ea','3Dタワーつみ やさしい','3D STACK EASY'),(1.8,3,'#e8e0f5','3Dタワーつみ げきむず','3D STACK EXTREME'),(1.2,2.5,'#fff0d8','3Dタワーつみ ふつう','3D STACK NORMAL')]:
+    D3.append((t,en,dict(t='stack',sp=sp,w=w,bg=bg),'動くブロックを落として高く積む3Dタワー。'))
+for sp,rg,pl,sky,t,en in [(1,1.6,0,'#a8d8f5','3Dフライト','3D FLIGHT'),(1.3,1.4,1,'#a8d8f5','3Dフライト 柱','3D FLIGHT PILLARS'),(1,1.1,0,'#f5d8b8','3Dフライト 小さな輪','3D FLIGHT SMALL RINGS'),(1.6,1.6,1,'#d8c8f5','3Dフライト ハイパー','3D FLIGHT HYPER'),(.8,2,0,'#c8f0e0','3Dフライト のんびり','3D FLIGHT EASY'),(1.2,1.2,1,'#f0e0c8','3Dフライト ゆうがた','3D FLIGHT DUSK')]:
+    D3.append((t,en,dict(t='fly',sp=sp,ring=rg,pillars=pl,sky=sky),'空を飛んで輪をくぐる3Dフライト。'+('柱をよけながら。' if pl else '')))
+for tl,sp,bm,t,en in [(45,1,0,'3Dまとあて','3D SHOOTING GALLERY'),(30,1.3,.15,'3Dまとあて 30秒','3D GALLERY 30'),(60,1,.2,'3Dまとあて 60秒','3D GALLERY 60'),(45,1.6,.1,'3Dまとあて はやい','3D GALLERY FAST'),(45,.8,0,'3Dまとあて やさしい','3D GALLERY EASY'),(60,1.4,.3,'3Dまとあて ばくだん','3D GALLERY BOMBS')]:
+    D3.append((t,en,dict(t='shoot',time=tl,sp=sp,bomb=bm),'動く的をねらう3Dシューティングギャラリー。'+('黒い的は減点。' if bm else '')))
+for i,(t,en,pp,dd) in enumerate(D3):
+    add(f'd3_{pp["t"]}_{i:02d}',t,en,'action',['solo'],dd+'（3D）','g3d',pp,mo='stars',pal=random.choice(DARK),price=random.choice([0,200,300,300,400,500,600]))
+
+# ---- group 7: more variants (round-robin across families) ----
+import itertools
+IDS=set(e['id'] for e in E);TT=set(e['t'] for e in E)
+FAM={}
+def V(fam,id,t,en,g,m,d,f,pp,mo='grid',pal=None,price=None):
+    if id in IDS: return
+    IDS.add(id);FAM.setdefault(fam,[]).append((id,t,en,g,m,d,f,pp,mo,pal,price))
+R7=random.Random(77)
+# mnk
+for w,h,k,gr,mi,wr in itertools.product([5,6,7,8,9,10,11],[5,6,7,8,9],[4,5],[0,1],[0,1],[0,1]):
+    if k>max(w,h) or (gr and w>11) or (not gr and abs(w-h)>2) or (gr and h>w+1) : continue
+    if R7.random()<.75: continue
+    t=f'{"おとし" if gr else ""}{k}もく {w}×{h}'+('よけ' if mi else '')+(' ループ' if wr else '')
+    V('mnk',f'mk_{w}{h}{k}{gr}{mi}{wr}',t,f'CONNECT {k} {w}X{h}'+(' DROP' if gr else '')+(' MISERE' if mi else '')+(' TORUS' if wr else ''),'board',BO,f'{w}×{h}の盤で'+('石を下から積み、' if gr else '')+(f'{k}つ並べたら負け。' if mi else f'{k}つ並べたら勝ち。')+('盤のはしがつながる。' if wr else '')+'NPC・ふたり・オンライン対戦。','mnk',dict(w=w,h=h,k=k,grav=gr,mis=mi,wrap=wr),mo='rings')
+# lights
+for n,pt,wr,k in itertools.product([3,4,5,6,7,8],list(PN),[0,1],[2,3,4]):
+    if (k>2 and n>6) or R7.random()<.55: continue
+    V('lights',f'lt_{pt}{n}{"w" if wr else ""}{"c%d"%k if k>2 else ""}',f'ライト{PN[pt]}{n}×{n}'+('ループ' if wr else '')+(f'{k}色' if k>2 else ''),f'LIGHTS {PE[pt]} {n}','puzzle',['solo'],f'{n}×{n}のライトを全部消すパズル。押すと{PN[pt]}の形で切りかわる。'+('盤はループ。' if wr else '')+(f'{k}色が順に回る。' if k>2 else ''),'lights',dict(n=n,pat=pt,wrap=wr,col=k),pal=R7.choice(DARK))
+# slide
+for w,h,o,pic in itertools.product([2,3,4,5,6],[2,3,4,5,6],['row','snake','rev'],[0,1]):
+    if w*h<6 or w*h>36 or R7.random()<.6: continue
+    V('slide',f'sl_{w}{h}{o}{pic}',f'{"いろ" if pic else ""}スライド {w}×{h}'+({'row':'','snake':' ぐるぐる','rev':' さかさ'}[o]),f'SLIDE {w}X{h} {o.upper()}','puzzle',['solo'],f'{w}×{h}のスライドパズル。','slide',dict(w=w,h=h,order=o,pic=pic))
+# sudoku
+for n,ho,dg in [(4,7,0),(4,8,0),(4,11,1),(6,16,0),(6,18,0),(6,22,0),(9,40,0),(9,42,0),(9,46,0),(9,50,0),(9,52,0),(9,56,0),(9,38,1),(9,48,1),(9,52,1),(4,6,1)]:
+    lv={4:'ミニナンプレ',6:'ナンプレ6',9:'ナンプレ'}[n]
+    V('sudoku',f'su_{n}_{ho}{"x" if dg else ""}',f'{lv}{" 対角" if dg else ""} レベル{ho}',f'SUDOKU {n} L{ho}','puzzle',['solo'],f'{n}×{n}の数字パズル（空きマス{ho}）。','sudokuf',dict(n=n,holes=ho,diag=dg),pal=['#f6f3ec','#2b2f3a','#2f5fc4','#2b2f3a'])
+# mines
+for w,h,dens,wr in itertools.product([7,8,9,10,12,14,16,18],[7,8,9,10,12],[.12,.16,.2,.24],[0,1]):
+    if R7.random()<.8: continue
+    m=max(4,round(w*h*dens));V('mines',f'mi_{w}{h}_{m}{"w" if wr else ""}',f'{"ループ" if wr else ""}地雷 {w}×{h} {m}こ',f'MINES {w}X{h} {m}','puzzle',['solo'],f'{w}×{h}に地雷{m}こ。'+('ループ盤。' if wr else ''),'minesf',dict(w=w,h=h,m=m,wrap=wr),pal=R7.choice(DARK))
+# merge
+for n,go,fb,rk,bs in itertools.product([3,4,5,6],[512,1024,2048,4096],[0],[0,1,3],[2,3]):
+    if R7.random()<.75: continue
+    g2=go*bs//2;V('merge',f'mg_{n}_{g2}_{rk}',f'合体{g2} {n}×{n}'+(f' 岩{rk}' if rk else ''),f'MERGE {g2} {n}X{n}','puzzle',['solo'],f'{n}×{n}で{g2}をめざす合体パズル。','merge',dict(n=n,goal=g2,fib=0,rocks=rk,base=bs),pal=['#f5efe3','#e9821c','#f5c23b','#5a4a3a'])
+for n,go in [(3,89),(4,377),(5,1597),(6,2584)]:
+    V('merge',f'mg_{n}_{go}_f',f'フィボナッチ合体 {n}×{n}',f'FIB MERGE {n}','puzzle',['solo'],f'フィボナッチ数を合体させて{go}をめざす。','merge',dict(n=n,goal=go,fib=1,base=1))
+# pairs
+for c,r,st,tl,vs in itertools.product([3,4,5,6,8],[2,3,4,5,6],[2,3],[0,30,45,90],[0,1]):
+    if (c*r)%st or c*r>40 or c*r<8 or (vs and tl) or R7.random()<.85: continue
+    V('pairs',f'pr_{c}{r}_{st}_{tl}_{vs}',f'{"たいせん" if vs else ""}{"3枚そろえ" if st==3 else "しんけいすいじゃく"}{c*r}'+(f' {tl}秒' if tl else ''),f'PAIRS {c*r} {st}','puzzle',['npc'] if vs else ['solo'],f'{c*r}枚で{st}枚ずつそろえる。','pairs',dict(c=c,r=r,set=st,time=tl,vs=vs),mo='rings')
+# numtouch
+for n,md,sh in itertools.product([3,4,5,6,7,8],['up','down','alt'],[0,1]):
+    V('num',f'nt_{n}{md}{sh}',f'{ {"up":"","down":"さかさ","alt":"赤青"}[md]}{"シャッフル" if sh else ""}数字タッチ {n*n}',f'NUMBER TOUCH {n*n} {md.upper()}','puzzle',['solo'],f'{n}×{n}の数字を順にタッチ。','numtouch',dict(n=n,mode=md,shuf=sh),pal=['#f6f4ee','#2b2f3a','#e2493f','#2b2f3a'])
+# hanoi
+for d,pg,aj in itertools.product([3,4,5,6,7,8,9],[3,4],[0,1]):
+    if aj and (pg==4 or d>6): continue
+    V('hanoi',f'hn_{d}_{pg}_{aj}',f'{"となり" if aj else ""}ハノイ{d}'+(' 4本' if pg==4 else ''),f'HANOI {d}','puzzle',['solo'],f'{d}まいの円盤を移す。','hanoi',dict(d=d,pegs=pg,adj=aj),mo='bars')
+# peg
+for bd in ['french','cross','diamond','square','tri6','wiegleb','asym','tri5']:
+    V('peg',f'pg_{bd}1',f'ななめペグ {bd}'.replace('french','フランス').replace('cross','十字').replace('diamond','ダイヤ').replace('square','四角').replace('tri6','三角21').replace('tri5','三角15').replace('wiegleb','大十字').replace('asym','ゆがみ'),f'DIAGONAL PEGS {bd.upper()}','puzzle',['solo'],'ななめにも飛べるペグソリテア。','peg',dict(board=bd,diag=1),mo='pawns')
+# codebreak
+for L,K,dp in itertools.product([3,4,5,6],[4,5,6,7,8],[0,1]):
+    if (not dp and K<L) : continue
+    T=6+L*2-(0 if dp else 1)
+    V('code',f'cb_{L}{K}{dp}{T}',f'いろあて {L}けた{K}色'+(' かぶり' if dp else ''),f'CODE {L}/{K}','puzzle',['solo'],f'{K}色・{L}けたの色当て。','codebreak',dict(len=L,colors=K,dup=dp,tries=T),mo='rings')
+# dodge
+for pt,mv,sp,cn in itertools.product(['rain','side','ring','bounce','laser','seek','mix'],['xy','x'],[.8,1.2,1.7,2.2],[0,1]):
+    if R7.random()<.7: continue
+    V('dodge',f'dg_{pt}_{mv}_{int(sp*10)}_{cn}',f'{PJ[pt]}よけ'+('ライン' if mv=='x' else '')+f' スピード{int(sp*10)}'+(' コイン' if cn else ''),f'DODGE {PE2[pt]} {int(sp*10)}','action',['solo'],f'{PJ[pt]}の攻撃をよける。','dodge',dict(pat=pt,mv=mv,sp=sp,coin=cn),mo='stars',pal=R7.choice(DARK))
+# catcher
+for sp,bm,wd,tm,w in itertools.product([.9,1.2,1.5,1.8],[0,.15,.3],[0,1],[0,30,60],[70,100,140]):
+    if R7.random()<.93: continue
+    V('catch',f'ct_{int(sp*10)}_{int(bm*100)}_{wd}_{tm}_{w}',f'キャッチ{"かぜ" if wd else ""}{"ばくだん" if bm else ""} {int(sp*10)}'+(f' {tm}秒' if tm else '')+(f' かご{w}' if w!=100 else ''),f'CATCH {int(sp*10)}','action',['solo'],'くだものを受けとめる。','catcher',dict(sp=sp,bomb=bm,wind=wd,time=tm,w=w,gold=1),mo='burst',pal=['#eaf5fb','#e2493f','#3fa56a','#2b4a1c'])
+# jumper
+for md,sp in itertools.product(['run','dbl','flip','hop','duck'],[.9,1.15,1.5,2.0]):
+    V('jump',f'jp_{md}_{int(sp*100)}',{'run':'ジャンプラン','dbl':'2段ジャンプラン','flip':'グラビティラン','hop':'あしばジャンプ','duck':'とりよけラン'}[md]+f' レベル{int(sp*100)}',f'{md.upper()} RUN {int(sp*100)}','action',['solo'],'走ってとぶアクション。','jumper',dict(mode=md,sp=sp,col=R7.choice(['#3fa56a','#c98a3a','#9b6fd6','#2aa198'])),mo='bars')
+# bricks
+k=0
+for ly,hd,mu,mv,sp in itertools.product(list(LJ),[0,.3,.6],[0,1],[0,1],[.9,1.2]):
+    if R7.random()<.9: continue
+    k+=1;cc=R7.choice([10,11,12,13]);rr=R7.choice([6,7,8,9]);pw=R7.choice([70,90,110]);lv=R7.choice([2,3,4,5])
+    V('bricks',f'br_x{k:02d}_{ly}',f'ブロックくずし {LJ[ly]} No.{k}',f'BRICKS {ly.upper()} X{k}','action',['solo'],f'{LJ[ly]}の形のブロックくずし。全{lv}ステージ。','bricks',dict(lay=ly,c=cc,r=rr,hard=hd,multi=mu,move=mv,pw=pw,sp=sp,lv=lv),mo='bars',pal=R7.choice(DARK))
+# shmup
+for pt,wp,sp,bs,au in itertools.product(list(SJ),list(WJ),[.9,1.25,1.7],[0,1],[1,0]):
+    if R7.random()<.86: continue
+    V('shmup',f'sh_{pt}_{wp}_{int(sp*100)}_{bs}{au}',f'スターシューター {SJ[pt]}・{WJ[wp] or "ノーマル"} {int(sp*100)}'+('' if au else ' 手うち'),f'STAR SHOOTER {pt.upper()} {int(sp*100)}','action',['solo'],f'{SJ[pt]}の敵をうつ。'+('' if au else '{a}でうつ。'),'shmup',dict(pat=pt,wep=wp,sp=sp,boss=bs,auto=bool(au)),mo='stars',pal=R7.choice(DARK))
+# snakes
+for n,wr,mp,sp,vs,gr in itertools.product([14,18,22,26],[0,1],['none','box','cross','pillars','rooms','random'],[.9,1.2,1.5],[0,1],[1,2]):
+    if R7.random()<.93: continue
+    V('snake',f'sn_{n}_{wr}_{mp}_{int(sp*10)}_{vs}_{gr}',f'{"へびバトル" if vs else "へび"} {n}マス'+({'none':'','box':' はこ','cross':' じゅうじ','pillars':' はしら','rooms':' へや','random':' いわ'}[mp])+(' ループ' if wr else '')+f' {int(sp*10)}',f'SNAKE {n} {mp.upper()}','action',['npc'] if vs else ['solo'],'へびを長くするゲーム。','snakes',dict(n=n,wrap=wr,map=mp,sp=sp,vs=vs,grow=gr),mo='maze',pal=['#eef3e6','#3fa56a','#e2493f','#2b4a1c'])
+# whack
+for c,r,tm,bd,sp in itertools.product([2,3,4,5],[2,3,4],[20,30,45,60],[0,.2,.35],[1,1.3,1.6]):
+    if R7.random()<.94: continue
+    V('whack',f'wh_{c}{r}_{tm}_{int(bd*100)}_{int(sp*10)}',f'もぐらたたき {c*r}穴 {tm}秒'+(' うさぎ' if bd else '')+f' {int(sp*10)}',f'WHACK {c*r} {tm}','action',['solo'],'もぐらをたたく。','whack',dict(c=c,r=r,time=tm,bad=bd,sp=sp,gold=1),mo='burst',pal=['#bfe3a0','#9a6b4a','#e2493f','#2b4a1c'])
+# rhythm
+for L,bpm,dn in itertools.product([3,4,5],[85,100,115,130,145,160,175],[.45,.6,.75]):
+    if R7.random()<.6: continue
+    V('rhythm',f'rt_{L}_{bpm}_{int(dn*100)}_45',f'リズムタップ{L} テンポ{bpm}'+({.45:' やさしい',.6:'',.75:' ぎっしり'}[dn]),f'RHYTHM {L} {bpm}','action',['solo'],f'{L}レーン・テンポ{bpm}のリズムゲーム。','rhythm',dict(lanes=L,bpm=bpm,dens=dn,len=45,spd=.8+bpm/300),mo='bars',pal=R7.choice(DARK))
+# racer
+for ln,sp,fu,ni,oi,fr in itertools.product([2,3,4,5],[.9,1.2,1.5],[0,1],[0,1],[0,1],[0,1]):
+    if R7.random()<.85: continue
+    V('racer',f'rc_{ln}_{int(sp*10)}_{fu}{ni}{oi}{fr}',f'ハイウェイ{ln} '+''.join(x for x,f in [('ガソリン',fu),('よる',ni),('オイル',oi),('フリー',fr)] if f)+f' {int(sp*10)}',f'HIGHWAY {ln} {int(sp*10)}','action',['solo'],f'{ln}車線のレース。','racer',dict(lanes=ln,sp=sp,fuel=fu,night=ni,oil=oi,free=fr),mo='bars',pal=['#55585e','#2f5fc4','#f5c23b'])
+# timing
+for ta in [1,2,4,6,8,9,12,20]:
+    for hd in [0,1]:
+        V('timing',f'tm_stop_{ta}_{hd}_10',f'{"かくれ" if hd else "ぴったり"}{ta}秒',f'JUST {ta} SEC','action',['solo'],f'{ta}秒ぴったりで止める。','timing',dict(mode='stop',target=ta,hide=hd,sp=1),mo='rings')
+for md in ['zone','ring']:
+    for sp in [.6,1.2,1.7,2.0]:
+        V('timing',f'tm_{md}_0_0_{int(sp*10)}',{'zone':'ゲージストップ','ring':'リングあわせ'}[md]+f' {int(sp*10)}',f'{md.upper()} {int(sp*10)}','action',['solo'],'タイミングよく止める。','timing',dict(mode=md,target=0,hide=0,sp=sp),mo='rings')
+# math
+for op,rg,md in combos[53:]+[(o,r,'t30') for o in ['add','sub','mul','div','mix','missing','chain'] for r in ['s','m']]:
+    lo,hi,rl=RG[rg]
+    if op=='make10' and rg=='m': lo,hi,rl=1,99,'100'
+    mm='time' if md=='t30' else md;tt=30 if md=='t30' else 60
+    V('math',f'mq_{op}_{rg}_{md}',f'{OPJ[op]} {rl} '+('30秒' if md=='t30' else MD[md][0]),f'{OPE[op]} {rg.upper()} {md.upper()}','puzzle',['solo'],f'{rl}の{OPJ[op]}。','mathq',dict(op=op,lo=lo,hi=hi,mode=mm,time=tt),price=R7.choice([0,0,100,200]))
+# reflex
+for md,n,tm,df in itertools.product(['odd','shape','stroop','count'],[2,3,4],[25,40,75],[1,1.4]):
+    if (md in('stroop','count') and (n>2 or df>1)) or R7.random()<.55: continue
+    V('reflex',f'rf_{md}_{n}{tm}{int(df*10)}',{'odd':'いろちがい','shape':'かたちちがい','stroop':'もじのいろ','count':'いくつあった'}[md]+f' {tm}秒'+(f' {n}から' if md in('odd','shape') else '')+(' ハード' if df>1 else ''),f'{md.upper()} {tm}','puzzle',['solo'],'目と頭の反応ゲーム。','reflex',dict(mode=md,n=n,time=tm,diff=df),mo='blobs')
+# collapse & flood
+for w,h,kk,ri,mv in itertools.product([8,10,12,14,16],[8,10,12,14],[2,3,4,5,6],[0,1],[0,15,25]):
+    if (ri and mv) or R7.random()<.94: continue
+    V('collapse',f'co_{w}{h}_{kk}_{ri}_{mv}',f'{"せりあがり" if ri else "まとめ"}けし {w}×{h} {kk}色'+(f' {mv}手' if mv else ''),f'COLLAPSE {w}X{h} {kk}','puzzle',['solo'],'同じ色をまとめて消す。','collapse',dict(w=w,h=h,k=kk,rise=ri,moves=mv),mo='blobs')
+for n,kk,vs in itertools.product([8,10,12,14,16,18,20,22],[4,5,6,7,8],[0,1]):
+    if R7.random()<.82: continue
+    V('flood',f'fl_{n}_{kk}_{vs}',f'{"じんちとり" if vs else "いろぬり"} {n}×{n} {kk}色',f'{"TERRITORY" if vs else "FLOOD"} {n} {kk}','puzzle',['npc'] if vs else ['solo'],'色をぬり広げる。','flood',dict(n=n,k=kk,vs=vs))
+# kalah & take
+for pp,sd,cap,rest,nx in itertools.product([4,5,6,7,8],[3,4,5,6],[1,0],['own','emp'],[0,1]):
+    if R7.random()<.94: continue
+    V('kalah',f'kl_{pp}{sd}{cap}{rest}{nx}',f'カラハ 穴{pp}・種{sd}'+('' if cap else ' 横どりなし')+(' ひっくり' if rest=='emp' else '')+(' 一手ずつ' if nx else ''),f'KALAH {pp}/{sd}','board',BO,'カラハのルール違い。NPC・ふたり・オンライン対戦。','kalah',dict(pits=pp,seeds=sd,cap=bool(cap),rest=rest,noExtra=bool(nx)),mo='pits')
+for st in [[1,2],[1,4],[2,3],[1,2,4],[1,3,5],[2,3,7],[1,5,6],[3,4,5]]:
+    for mi in [0,1]:
+        V('take',f'tk_s{"".join(map(str,st))}{mi}',f'とりっこ{"・".join(map(str,st))}'+(' さいごまけ' if mi else ''),f'TAKE {" ".join(map(str,st))}','board',BO,f'{"・".join(map(str,st))}こずつ取る取りあい。','take',dict(type='sub',set=st,mis=mi,min=14,max=24),mo='heaps')
+# 3D more
+for i,(t,en,pp,dd) in enumerate(D3):
+    q=dict(pp);
+    for key,mul in [('sp',1.35),('time',1.5),('n',1.3),('size',1.2)]:
+        if key in q and isinstance(q[key],(int,float)) and q[key]: q[key]=round(q[key]*mul,2) if key=='sp' else int(q[key]*mul) if key!='n' else min(18,int(q[key]*mul))
+    V('d3',f'd3x_{pp["t"]}_{i:02d}',t+' EX',en+' EX','action',['solo'],dd+'（3D・EX版）','g3d',q,mo='stars',pal=R7.choice(DARK))
+order=list(FAM)
+added=0
+while added<944-len(E)+added and any(FAM.values()):
+    for f in order:
+        if FAM[f] and len(E)<944:
+            id,t,en,g,m,d,f2,pp,mo,pal,price=FAM[f].pop(0)
+            base=t;nn=2
+            while t in TT: t=f'{base} {nn}';nn+=1
+            TT.add(t);add(id,t,en,g,m,d,f2,pp,price=price,mo=mo,pal=pal)
+    if len(E)>=944: break
+
 N = int(sys.argv[1]) if len(sys.argv) > 1 else len(E)
 out = E[:N]
 js = '/* ファミリー型ゲーム（tools/gen4.py で生成） */\nTC2_ADD(' + json.dumps(out, ensure_ascii=False, separators=(',',':')).replace('},{','},\n{') + ');\n'

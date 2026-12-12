@@ -37,7 +37,7 @@ const rem=()=>parseFloat(getComputedStyle(document.documentElement).fontSize)||1
 
 /* ===== game families: one file serves many catalog entries (g.f = family, g.p = params) ===== */
 TC2.fam=TC2.fam||{};
-TC2.ensureGame=async function(g){if(TC2.games[g.id])return;if(g.f){if(!TC2.fam[g.f])await TC2.loadScript('games/'+g.f+'.js');TC2.fam[g.f](g,g.p||{})}else await TC2.loadScript('games/'+g.id+'.js')};
+TC2.ensureGame=async function(g){if(TC2.games[g.id])return;if(g.f==='g3d'&&!window.THREE)await TC2.loadScript('lib/three.min.js');if(g.f){if(!TC2.fam[g.f])await TC2.loadScript('games/'+g.f+'.js');TC2.fam[g.f](g,g.p||{})}else await TC2.loadScript('games/'+g.id+'.js')};
 /* arcade frame: fixed logical W x H area scaled into the stage. o={W,H,bg,outer,init(G),step(G,dt),draw(G,ctx),btn(G,k),tap(G,x,y),drag(G,x,y),up(G,x,y),hints,tpad,coinDiv} */
 TC2.arcade=function(api,o){
   const C=api.canvas(),ctx=C.ctx,F={s:1,x0:0,y0:0};
@@ -107,7 +107,7 @@ TC2.runGame=async function(g,opts){
     sfx:TC2.sfx,tone:TC2.tone,noise:TC2.noise,
     trophy(k,n){TC2.trophy(g.id,k,n)},
     coins(n,why){TC2.addCoins(n,why)},
-    best(v,mode='high'){if(TC2.trial)return false;let nb=false;TC2.stat(g.id,s=>{if(s.best==null||(mode==='high'?v>s.best:v<s.best)){s.best=v;nb=true}});return nb},
+    best(v,mode='high'){if(TC2.trial)return false;(TC2._bestMode=TC2._bestMode||{})[g.id]=mode;let nb=false;TC2.stat(g.id,s=>{s.mode=mode;if(s.best==null||(mode==='high'?v>s.best:v<s.best)){s.best=v;nb=true}});if(nb&&TC2.onBest)TC2.onBest(g.id,v,mode);return nb},
     win(){if(TC2.trial)return;TC2.stat(g.id,s=>s.wins++)},
     choose:TC2.choose,
     async result(o){// {title,sub,win,score,lines,coins}

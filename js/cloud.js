@@ -1,7 +1,7 @@
 /* TC2 cloud: tai-account (Firebase Auth) link, profile sync, online rooms */
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-app.js";
 import { getAuth, signInWithEmailAndPassword, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, setPersistence, EmailAuthProvider, linkWithCredential, browserLocalPersistence, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-auth.js";
-import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, onSnapshot, arrayUnion, collection, query, where, getDocs, limit, runTransaction } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js";
+import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, onSnapshot, arrayUnion, collection, query, where, getDocs, limit, runTransaction, addDoc } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js";
 
 // tai-account project (same as たいアカウントセンター)
 const firebaseConfig = {
@@ -30,6 +30,7 @@ function pack(u) {
   if (sy.trophies) d.trophies = u.trophies;
   if (sy.coins) { d.coins = u.coins; d.owned = u.owned; }
   if (sy.stats) d.stats = u.stats;
+  d.friends = u.friends || []; d.theme2 = u.theme2; d.items = u.items || {};
   return d;
 }
 function merge(l, c, how) {
@@ -44,6 +45,8 @@ function merge(l, c, how) {
   if (sy.stats && c.stats) for (const k in c.stats) { const a = l.stats[k], b = c.stats[k]; if (!a || (b.plays || 0) > (a.plays || 0)) l.stats[k] = b; }
   if (c.fav) for (const k in c.fav) l.fav[k] = l.fav[k] || c.fav[k];
   if (newer && c.recent) l.recent = c.recent;
+  if (c.friends) { l.friends = l.friends || []; c.friends.forEach(f => { if (!l.friends.find(x => x.uid === f.uid)) l.friends.push(f) }) }
+  if (c.items) { l.items = Object.assign({}, c.items, l.items || {}) } if (newer && c.theme2) l.theme2 = c.theme2;
   return l;
 }
 function state(u) {
@@ -87,6 +90,21 @@ const api = {
     try { const c = await api.pull(u.link.uid); if (c) merge(u, c); TC2.saveUser(u, true); await api.push(u); TC2.toast('同期しました'); } catch (e) { TC2.toast('同期できませんでした'); } },
 
   /* ---- rooms ---- */
+
+  /* ---- rankings / friends / gifts (need a linked, signed-in tai account) ---- */
+  me() { const au = auth.currentUser; return au && TC2.user && TC2.user.link && au.uid === TC2.user.link.uid ? au.uid : null; },
+  async rankSubmit(gid, score, mode) { const uid = api.me(); if (!uid || score == null) return false; const ref = doc(db, 'tc2_rank', gid + '_' + uid);
+    const s = await getDoc(ref); if (s.exists()) { const o = s.data().score; if (mode === 'low' ? score >= o : score <= o) return false; }
+    await setDoc(ref, { g: gid, uid, name: TC2.user.name, avatar: TC2.user.avatar, score, mode, t: Date.now() }); return true; },
+  async rankList(gid) { const q = query(collection(db, 'tc2_rank'), where('g', '==', gid), limit(200)); const r = await getDocs(q); const a = []; r.forEach(d => a.push(d.data())); return a; },
+  async myCode() { const uid = api.me(); if (!uid) return null; let code = TC2.user.fcode; if (!code) { const ch = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let h = 0; for (const c of uid) h = (h * 31 + c.charCodeAt(0)) >>> 0; code = ''; for (let i = 0; i < 8; i++) { code += ch[(h + i * 7919) % ch.length]; h = (h * 1103515245 + 12345) >>> 0; } TC2.user.fcode = code; TC2.touch(); }
+    await setDoc(doc(db, 'tc2_fcode', code), { uid, name: TC2.user.name, avatar: TC2.user.avatar, t: Date.now() }); return code; },
+  async findCode(code) { const s = await getDoc(doc(db, 'tc2_fcode', code.toUpperCase().replace(/[^A-Z0-9]/g, ''))); return s.exists() ? s.data() : null; },
+  async presence(playing) { const uid = api.me(); if (!uid) return; try { await setDoc(doc(db, 'tc2_presence', uid), { name: TC2.user.name, avatar: TC2.user.avatar, playing: playing || '', t: Date.now() }); } catch (e) { } },
+  async getPresence(uid) { try { const s = await getDoc(doc(db, 'tc2_presence', uid)); return s.exists() ? s.data() : null; } catch (e) { return null; } },
+  async sendGift(to, coins, msg) { const uid = api.me(); if (!uid) throw new Error('no'); await addDoc(collection(db, 'tc2_gifts'), { to, from: uid, fromName: TC2.user.name, coins, msg: msg || '', t: Date.now(), taken: false }); },
+  async myGifts() { const uid = api.me(); if (!uid) return []; const r = await getDocs(query(collection(db, 'tc2_gifts'), where('to', '==', uid), limit(50))); const a = []; r.forEach(d => { const x = d.data(); if (!x.taken) a.push(Object.assign({ id: d.id }, x)); }); return a; },
+  async takeGift(id) { return runTransaction(db, async tx => { const ref = doc(db, 'tc2_gifts', id); const s = await tx.get(ref); if (!s.exists() || s.data().taken) return 0; tx.update(ref, { taken: true }); return s.data().coins; }); },
   async createRoom(game, me, pub) {
     for (let k = 0; k < 6; k++) {
       const code = String(100000 + Math.floor(Math.random() * 900000));

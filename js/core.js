@@ -1,6 +1,6 @@
 /* TC2 core: storage, users, input (pad / touch / keyboard), spatial navigation, sound, UI helpers */
 (function(){
-const TC2=window.TC2={ver:'1.5.1',games:{},boards:{}};
+const TC2=window.TC2={ver:'1.5.2',games:{},boards:{}};
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 TC2.$=$;TC2.$$=$$;
 TC2.esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -81,6 +81,8 @@ addEventListener('keydown',e=>{
 });
 addEventListener('keyup',e=>{let b=KM[e.key];if(!b)return;if(b==='esc')b='b';held[b]=false});
 /* gamepad */
+const isNin=id=>/057e|nintendo|joy-?con|pro controller/i.test(id||'');TC2.isNin=isNin;
+const PMN={0:'b',1:'a',2:'y',3:'x',4:'l',5:'r',6:'l2',7:'r2',8:'select',9:'start',12:'up',13:'down',14:'left',15:'right',16:'home',17:'cap'};
 const PM={0:'a',1:'b',2:'x',3:'y',4:'l',5:'r',6:'l2',7:'r2',8:'select',9:'start',12:'up',13:'down',14:'left',15:'right',16:'home'};
 const pstate={};TC2.pads={};
 function pollPads(t){
@@ -88,12 +90,15 @@ function pollPads(t){
   for(const gp of pads){if(!gp)continue;
     const st=pstate[gp.index]||(pstate[gp.index]={b:{},rep:{}});
     const cur={};
-    gp.buttons.forEach((bt,i)=>{const n=PM[i];if(n)cur[n]=cur[n]||bt.pressed||bt.value>.5});
+    const M=isNin(gp.id)?PMN:PM;gp.buttons.forEach((bt,i)=>{const n=M[i];if(n)cur[n]=cur[n]||bt.pressed||bt.value>.5});
+    if(gp.mapping!=='standard'){const hat=gp.axes[9];if(hat!=null&&hat>=-1.05&&hat<=1.05&&Math.abs(hat-1.2857)>.1){const d=Math.round((hat+1)/2*7);if([7,0,1].includes(d))cur.up=true;if([1,2,3].includes(d))cur.right=true;if([3,4,5].includes(d))cur.down=true;if([5,6,7].includes(d))cur.left=true}}
     const ax=gp.axes[0]||0,ay=gp.axes[1]||0;
     if(ax<-.5)cur.left=true;if(ax>.5)cur.right=true;if(ay<-.5)cur.up=true;if(ay>.5)cur.down=true;
     TC2.pads[gp.index]={held:cur,axes:[ax,ay,gp.axes[2]||0,gp.axes[3]||0],id:gp.id};
     for(const n in cur){
-      if(cur[n]&&!st.b[n]){setDev('pad');TC2.padId=gp.id;let bb=n;if(bb==='select'&&!(top()&&top().game))bb='home';TC2.press(bb,'pad',gp.index);st.rep[n]=t+380}
+      if(cur[n]&&!st.b[n]){setDev('pad');TC2.padId=gp.id;let bb=n;if(bb==='select')bb='home';if(bb==='cap'){TC2.screenshot&&TC2.screenshot();st.rep[n]=t+380;continue}
+        if((n==='l'&&cur.r)||(n==='r'&&cur.l)){if(top()&&top().game&&TC2.screenshot){TC2.screenshot();st.rep[n]=t+380;continue}}
+        TC2.press(bb,'pad',gp.index);st.rep[n]=t+380}
       else if(cur[n]&&st.b[n]&&['up','down','left','right'].includes(n)&&t>st.rep[n]){TC2.press(n,'pad',gp.index,true);st.rep[n]=t+105}
     }
     for(const n in st.b)if(st.b[n]&&!cur[n]){}
@@ -106,7 +111,7 @@ function pollPads(t){
 }
 requestAnimationFrame(pollPads);
 TC2.isHeld=(b,pad)=>{if(pad!=null&&pad!=='kb'){const p=TC2.pads[pad];return !!(p&&p.held[b])}if(pad==='kb')return !!held[b];return !!held[b]||!!(TC2.padMerged&&TC2.padMerged[b])};
-addEventListener('gamepadconnected',e=>{setDev('pad');TC2.padId=e.gamepad.id;TC2.toast(`${I('pad')} コントローラーを接続しました`);document.dispatchEvent(new CustomEvent('tc2:dev'))});
+addEventListener('gamepadconnected',e=>{if(!pstate[e.gamepad.index])pstate[e.gamepad.index]={b:{},rep:{}};setDev('pad');TC2.padId=e.gamepad.id;TC2.toast(`${I('pad')} コントローラーを接続しました`);document.dispatchEvent(new CustomEvent('tc2:dev'))});
 addEventListener('gamepaddisconnected',()=>{TC2.toast(`${I('pad')} コントローラーが外れました`)});
 /* touch / mouse */
 addEventListener('pointerdown',e=>{setDev(e.pointerType==='mouse'?'kb':'touch');unlockAudio();
@@ -143,9 +148,9 @@ function navMove(l,dir){
 
 /* ================= hints ================= */
 let curHints=[];
-const GL={xbox:{a:'A',b:'B',x:'X',y:'Y'},ps:{a:'<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>',b:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7" stroke="currentColor" stroke-width="2.6" fill="none"/></svg>',x:'<svg viewBox="0 0 24 24"><rect x="5.5" y="5.5" width="13" height="13" stroke="currentColor" stroke-width="2.6" fill="none"/></svg>',y:'<svg viewBox="0 0 24 24"><path d="M12 4.5l8 14H4z" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linejoin="round"/></svg>'},
+const GL={xbox:{a:'A',b:'B',x:'X',y:'Y'},switch:{a:'A',b:'B',x:'X',y:'Y',l:'L',r:'R',start:'+',home:'−',select:'−'},ps:{a:'<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>',b:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7" stroke="currentColor" stroke-width="2.6" fill="none"/></svg>',x:'<svg viewBox="0 0 24 24"><rect x="5.5" y="5.5" width="13" height="13" stroke="currentColor" stroke-width="2.6" fill="none"/></svg>',y:'<svg viewBox="0 0 24 24"><path d="M12 4.5l8 14H4z" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linejoin="round"/></svg>'},
   kb:{a:'Enter',b:'Esc',x:'C',y:'V',l:'Q',r:'E',start:'P',home:'H',select:'Tab',dir:'矢印'}};
-TC2.glyphStyle=()=>{const s=TC2.user?TC2.user.settings.glyph:'auto';if(s&&s!=='auto')return s;const id=(TC2.padId||'').toLowerCase();return /054c|dualsense|dualshock|playstation|wireless controller/.test(id)?'ps':'xbox'};
+TC2.glyphStyle=()=>{const s=TC2.user?TC2.user.settings.glyph:'auto';if(s&&s!=='auto')return s;const id=(TC2.padId||'').toLowerCase();return /054c|dualsense|dualshock|playstation|wireless controller/.test(id)?'ps':isNin(id)?'switch':'xbox'};
 TC2.glyph=b=>{if(TC2.dev==='kb'&&GL.kb[b])return `<i class="gb sq">${GL.kb[b]}</i>`;
   const st=TC2.glyphStyle();if(GL[st][b])return `<i class="gb">${GL[st][b]}</i>`;
   const m={l:'L',r:'R',start:'<svg viewBox="0 0 24 24"><path d="M5 8h14M5 12h14M5 16h14" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>',home:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6" fill="currentColor"/></svg>',select:'SEL',dir:'<svg viewBox="0 0 24 24"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/></svg>'};

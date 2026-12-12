@@ -106,7 +106,7 @@ TC2.runGame=async function(g,opts){
     side:null,
   };
   function press(b,src,pad){if(paused)return;if(b==='start'){pauseMenu();return}if(inst&&inst.onBtn)inst.onBtn(b,{src,pad})}
-  const layer=TC2.pushLayer({root:el,nav:false,game:true,onBtn:(b,e)=>{if(b==='home'){TC2.controlCenter();return true}if(b==='select'){TC2.screenshot();return true}press(b==='esc'?'start':b,e.src,e.pad);return true}});
+  const layer=TC2.pushLayer({root:el,nav:false,game:true,onBtn:(b,e)=>{if(b==='home'){TC2.controlCenter();return true}if(b==='select'){TC2.controlCenter();return true}press(b==='esc'?'start':b,e.src,e.pad);return true}});
   $('[data-pause]',el).addEventListener('click',pauseMenu);
   $('[data-cc2]',el).addEventListener('click',()=>TC2.controlCenter());$('[data-full2]',el).addEventListener('click',()=>TC2.toggleFull());$('[data-shot]',el).addEventListener('click',()=>TC2.screenshot());
   async function pauseMenu(){if(paused)return;paused=true;inst&&inst.pause&&inst.pause();

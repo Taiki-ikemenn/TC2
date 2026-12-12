@@ -8,7 +8,7 @@ const padOn=()=>Object.keys(TC2.pads).length>0||(navigator.getGamepads&&[...navi
 const APPS=TC2.sysApps={
   news:{id:'news',name:'ゲームニュース',en:'GAME NEWS',icon:'news',bg:'linear-gradient(145deg,#4fa3e0,#2f5fc4)',desc:'新作のお知らせ、特集、攻略のコツ、今週のチャレンジなど。ゲームが増えるたびに記事も増えます。',open:()=>news()},
   help:{id:'help',name:'ヘルプ',en:'HELP',icon:'help',bg:'linear-gradient(145deg,#5cc08a,#2f8a55)',desc:'TC2の使い方と、すべてのゲームの遊びかた。アップデートの内容もここで読めます。',open:()=>help()},
-  album:{id:'album',name:'アルバム',en:'ALBUM',icon:'image',bg:'linear-gradient(145deg,#f08aa8,#c94a7a)',desc:'ゲーム中に撮ったスクリーンショット。カメラボタン、コントローラーのSELECT（キーボードはTab）で撮れます。',open:()=>album()},
+  album:{id:'album',name:'アルバム',en:'ALBUM',icon:'image',bg:'linear-gradient(145deg,#f08aa8,#c94a7a)',desc:'ゲーム中に撮ったスクリーンショット。カメラボタン、コントローラーのL+R同時押し（キーボードはTab）で撮れます。',open:()=>album()},
   controller:{id:'controller',name:'コントローラー',en:'CONTROLLER',icon:'pad',bg:'linear-gradient(145deg,#8a8fa0,#3a3f4c)',desc:'つながっているコントローラーとキーボードの状態を確認。ボタンを押すと画面の中でも光ります。',open:()=>controller()},
 };
 TC2.sysTiles=()=>{const o=[APPS.news,APPS.help,APPS.album];if(padOn()||TC2.kbSeen)o.push(APPS.controller);return o};
@@ -30,7 +30,7 @@ TC2.screenshot=async function(){const g=TC2.curGame;if(!g){TC2.toast(`${I('camer
 async function album(){let items=[];try{items=(await DB.all()).filter(x=>!TC2.user||x.uid===TC2.user.id).sort((a,b)=>b.t-a.t)}catch(e){}
   const urls=[];const el=screen('album',`<div class="pageHead"><div class="secT" style="margin:0">${I('image')}アルバム<small>${items.length} 枚</small></div></div>
    <div class="grid scroll"><div class="gridIn" style="grid-template-columns:repeat(auto-fill,minmax(17rem,1fr))">${items.map((it,i)=>{const u=URL.createObjectURL(it.thumb);urls.push(u);return `<div class="gi"><button class="nv tile lift" data-i="${i}" ${i===0?'data-first':''} style="aspect-ratio:16/10;background:#000"><img src="${u}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"></button><div class="t">${esc(it.title)}</div><div class="s">${new Date(it.t).toLocaleString('ja-JP')}</div></div>`}).join('')}</div>
-   ${items.length?'':`<div class="empty">まだスクリーンショットがありません。<br>ゲーム中に右上のカメラボタン、コントローラーの SELECT、キーボードの Tab、またはコントロールセンターの「スクショ」で撮れます。</div>`}</div>`);
+   ${items.length?'':`<div class="empty">まだスクリーンショットがありません。<br>ゲーム中に右上のカメラボタン、コントローラーの L+R 同時押し、キーボードの Tab、またはコントロールセンターの「スクショ」で撮れます。</div>`}</div>`);
   $$('[data-i]',el).forEach(b=>b.addEventListener('click',()=>view(items,+b.dataset.i)));TC2.hints([['a','見る'],['b','ホーム']]);TC2.setBg(TC2_ART.welcome)}
 function view(items,i){const it=items[i];const u=URL.createObjectURL(it.blob);
   const m=TC2.modal(`<img src="${u}" style="width:100%;max-height:62vh;object-fit:contain;border-radius:1rem;background:#000;display:block">
@@ -60,7 +60,8 @@ function controller(){const el=screen('controller',`<div class="setWrap"><div cl
    <div class="setBody glass scroll"><h2>キーボード</h2><div id="kbState" style="color:var(--tx2);margin-bottom:1rem"></div>
    ${[['矢印 / WASD','移動'],['Enter / Space / Z','決定（A）'],['Esc / X / Backspace','もどる（B）'],['C','Xボタン'],['V','Yボタン'],['Q / E','L / R'],['P','ポーズ'],['Tab','スクリーンショット（ゲーム中）'],['H','コントロールセンター']].map(([k,v])=>`<div class="srow" data-k="${k}"><span class="st"><b>${k}</b></span><span class="sv">${v}</span></div>`).join('')}</div></div>`,
    {onBtn:(b)=>{if(b==='b'){return false}}});
-  $('[data-vib]',el).addEventListener('click',()=>{let n=0;for(const gp of navigator.getGamepads?navigator.getGamepads():[]){if(gp&&gp.vibrationActuator){gp.vibrationActuator.playEffect('dual-rumble',{duration:400,strongMagnitude:.8,weakMagnitude:.5}).catch(()=>{});n++}}TC2.toast(n?`${I('bolt')} 振動させました`:`${I('info')} 振動できるコントローラーがありません`)});
+  $('[data-vib]',el).addEventListener('click',()=>{let n=0;for(const gp of navigator.getGamepads?navigator.getGamepads():[]){if(gp&&gp.vibrationActuator){gp.vibrationActuator.playEffect('dual-rumble',{duration:400,strongMagnitude:.8,weakMagnitude:.5}).catch(()=>{});n++}}if(!n)for(const gp of navigator.getGamepads?navigator.getGamepads():[]){const h=gp&&gp.hapticActuators&&gp.hapticActuators[0];if(h&&h.pulse){h.pulse(.8,300);n++}}
+  TC2.toast(n?`${I('bolt')} 振動させました（ブラウザによっては振動しません）`:`${I('info')} このブラウザでは、このコントローラーを振動させられません（iPadのSafariはSwitchコントローラーの振動に対応していません）`,4000)});
   $('[data-set]',el).addEventListener('click',()=>TC2.settings('control'));
   const kbKeys={};const kd=e=>{kbKeys[e.key]=true},ku=e=>{delete kbKeys[e.key]};addEventListener('keydown',kd);addEventListener('keyup',ku);
   cancelAnimationFrame(ctlRAF);const loop=()=>{if(TC2.screen!=='controller'){removeEventListener('keydown',kd);removeEventListener('keyup',ku);return}
@@ -75,7 +76,7 @@ function controller(){const el=screen('controller',`<div class="setWrap"><div cl
 /* ================= HELP ================= */
 const HELP=[
  ['start','はじめに','home',`TC2（たいコンソール2）は、ブラウザで遊べるゲーム機です。ホームで遊びたいゲームをえらんで「プレイ」。ショップでゲームを増やせます。<br>上のタブで「ホーム」「ライブラリ」「ショップ」を切り替えます。右上のアイコンから、全画面・設定・コントロールセンターを開けます。`],
- ['ctrl','操作のしかた','pad',`<b>コントローラー</b>：十字キー/スティックで移動、{a} 決定、{b} もどる、{l}{r} タブ切り替え、{start} ポーズ、SELECT でスクリーンショット（ゲーム中）、HOME でコントロールセンター。<br><b>キーボード</b>：矢印/WASD 移動、Enter・Space・Z 決定、Esc・X もどる、C/V が X/Y ボタン、Q/E が L/R、P ポーズ、Tab スクリーンショット、H コントロールセンター。<br><b>タッチ</b>：えらんだものを、もう一度タップで決定。アクションゲームでは画面に操作パッドが出ます（設定 › 操作 で変更）。<br>名前などの文字入力は、コントローラーのときは画面のキーボードが出ます。`],
+ ['ctrl','操作のしかた','pad',`<b>コントローラー</b>：十字キー/スティックで移動、{a} 決定、{b} もどる、{l}{r} タブ切り替え、{start} ポーズ、L+R同時押しでスクリーンショット（ゲーム中）、−（SELECT）でコントロールセンター（iPadではHOMEとキャプチャーボタンはiPadが使うため使えません）。<br><b>キーボード</b>：矢印/WASD 移動、Enter・Space・Z 決定、Esc・X もどる、C/V が X/Y ボタン、Q/E が L/R、P ポーズ、Tab スクリーンショット、H コントロールセンター。<br><b>タッチ</b>：えらんだものを、もう一度タップで決定。アクションゲームでは画面に操作パッドが出ます（設定 › 操作 で変更）。<br>名前などの文字入力は、コントローラーのときは画面のキーボードが出ます。`],
  ['user','ユーザー','user',`1台のTC2に何人でもユーザーを作れます。ユーザーごとに、セーブデータ・トロフィー・コイン・設定が分かれます。アカウントがなくてもすぐ遊べます。<br>ユーザーの切り替えは、コントロールセンターの「ユーザー切替」から。`],
  ['acct','たいアカウント連携','link',`設定 › たいアカウント連携 でサインインすると、データがクラウドに保存され、別のデバイスでも同じユーザーで続きから遊べます。何を同期するかも選べます。<br>別のデバイスでは、ユーザー選択の「たいアカウントから読み込む」でユーザーを取り込めます。<br>ホーム画面に追加したTC2ではGoogleのサインインが使えないことがあります。そのときは Safari の TC2 で Googleでサインインして「パスワードを設定」し、メールアドレスとパスワードで入ってください。`],
  ['shop','ショップとコイン','bag',`ゲームで勝ったりクリアしたりするとコインがもらえます。ショップでコインを使うと、ゲームがライブラリに追加されます。無料のゲームは最初から遊べます。`],
@@ -83,7 +84,7 @@ const HELP=[
  ['online','オンライン対戦','globe',`オンライン対戦できるゲームでは「オンライン対戦」をえらびます。<br><b>クイックマッチ</b>：待っている人とすぐ対戦。<b>ルームをつくる</b>：6ケタのIDを友だちに伝えて対戦。<b>IDで参加</b>：友だちのIDを入力。<br>対戦中に相手がいなくなったら不戦勝になります。`],
  ['npc','NPC対戦とふたりで','bot',`NPC（コンピューター）の強さは、よわい・ふつう・つよいの3段階。つよいNPCに勝つと特別なトロフィー。NPC戦では {x} で「待った」ができます。<br>「ふたりで対戦」は、1台を交代で使うか、コントローラー2台で遊べます。`],
  ['sound','サウンド','vol',`設定 › サウンド で、マスター・BGM・効果音（操作音・ゲーム・通知・サウンドロゴ）の音量を細かく変えられます。ミュートはコントロールセンターからも。BGMはゲーム中だけ流れ、ゲームごとに曲がちがいます。`],
- ['shot','スクリーンショットとアルバム','camera',`ゲーム中に右上のカメラボタン、コントローラーの SELECT、キーボードの Tab、またはコントロールセンターの「スクショ」で撮れます。撮った画像は「アルバム」で見られ、保存や共有、削除ができます。`],
+ ['shot','スクリーンショットとアルバム','camera',`ゲーム中に右上のカメラボタン、コントローラーの L+R 同時押し、キーボードの Tab、またはコントロールセンターの「スクショ」で撮れます。撮った画像は「アルバム」で見られ、保存や共有、削除ができます。`],
  ['full','全画面とホーム画面','full',`上のバーの全画面ボタンでブラウザのバーを消せます。iPhone/iPad は Safari の共有ボタンから「ホーム画面に追加」すると、アプリのように全画面で起動できます。`],
  ['ctrlapp','コントローラー（ソフト）','pad',`コントローラーやキーボードがつながると、ホームに「コントローラー」ソフトが出ます。ボタンの反応や振動を確認できます。キーボードは、何かキーを押すと認識されます。`],
  ['upd','アップデート','dl',`TC2は1分ごとに新しいバージョンがないか確認しています。新しいバージョンがあると通知が出るので、設定 › ソフトウェアアップデート の「最新にアップデート」で更新してください。下の「アップデートの内容」で、これまでの変更を読めます。`],

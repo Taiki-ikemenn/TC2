@@ -34,9 +34,42 @@ TC2.shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i
 TC2.rng=seed=>{let s=seed>>>0||1;return()=>{s^=s<<13;s>>>=0;s^=s>>17;s^=s<<5;s>>>=0;return s/4294967296}};
 const rem=()=>parseFloat(getComputedStyle(document.documentElement).fontSize)||16;TC2.rem=rem;
 
+
+/* ===== game families: one file serves many catalog entries (g.f = family, g.p = params) ===== */
+TC2.fam=TC2.fam||{};
+TC2.ensureGame=async function(g){if(TC2.games[g.id])return;if(g.f){if(!TC2.fam[g.f])await TC2.loadScript('games/'+g.f+'.js');TC2.fam[g.f](g,g.p||{})}else await TC2.loadScript('games/'+g.id+'.js')};
+/* arcade frame: fixed logical W x H area scaled into the stage. o={W,H,bg,outer,init(G),step(G,dt),draw(G,ctx),btn(G,k),tap(G,x,y),drag(G,x,y),up(G,x,y),hints,tpad,coinDiv} */
+TC2.arcade=function(api,o){
+  const C=api.canvas(),ctx=C.ctx,F={s:1,x0:0,y0:0};
+  const G={W:o.W,H:o.H,t:0,over:false,api,ctx,rnd:Math.random,
+    end(score,e={}){if(G.over)return;G.over=true;const mode=e.mode||'high';const nb=score!=null&&e.noBest!==true?api.best(score,mode):false;if(e.win)api.win();
+      const c=e.coins!=null?e.coins:Math.max(1,Math.min(60,Math.round((score||0)/(o.coinDiv||10))));if(c>0)TC2.addCoins(c,api.g.t);
+      api.after(e.delay||700,()=>api.result({title:e.title||(score+(e.unit||'')),win:e.win===undefined?null:e.win,sub:e.sub,lines:[...(score!=null?[[e.label||'スコア',score+(e.unit||'')+(nb?'（ベスト）':'')]]:[]),...(e.lines||[])]}))}};
+  const toL=ev=>{const r=C.cv.getBoundingClientRect();return [(ev.clientX-r.left-F.x0)/F.s,(ev.clientY-r.top-F.y0)/F.s]};
+  C.cv.style.touchAction='none';
+  C.cv.addEventListener('pointerdown',ev=>{if(api.paused||G.over)return;G.ptr=true;const [x,y]=toL(ev);G.px=x;G.py=y;o.tap&&o.tap(G,x,y,ev)});
+  C.cv.addEventListener('pointermove',ev=>{if(api.paused||G.over)return;const [x,y]=toL(ev);G.px=x;G.py=y;if(o.drag&&(G.ptr||o.hover))o.drag(G,x,y,ev)});
+  addEventListener('pointerup',ev=>{if(!G.ptr)return;G.ptr=false;if(api.paused||G.over)return;const [x,y]=toL(ev);o.up&&o.up(G,x,y,ev)});
+  o.init(G);
+  api.loop((dt,t)=>{G.t=t;if(dt&&!G.over&&o.step)o.step(G,dt);const R=TC2.rem(),w=C.w,h=C.h,top=4.6*R,bot=(o.botPad==null?1.2:o.botPad)*R;
+    F.s=Math.min(w/o.W,(h-top-bot)/o.H);F.x0=(w-o.W*F.s)/2;F.y0=top+(h-top-bot-o.H*F.s)/2;
+    ctx.clearRect(0,0,w,h);ctx.fillStyle=o.outer||'#e9eef4';ctx.fillRect(0,0,w,h);ctx.save();ctx.translate(F.x0,F.y0);ctx.scale(F.s,F.s);
+    ctx.fillStyle='rgba(30,40,60,.12)';TC2.draw.rr(ctx,4,8,o.W,o.H,18);ctx.fill();TC2.draw.rr(ctx,0,0,o.W,o.H,18);ctx.save();ctx.clip();ctx.fillStyle=o.bg||'#fbfaf7';ctx.fillRect(0,0,o.W,o.H);o.draw(G,ctx);ctx.restore();ctx.restore()});
+  if(o.tpad!==false)api.tpad(o.tpad||{dpad:true,btns:['a','b']});
+  api.hints(o.hints||[['dir','うごく'],['a','けってい'],['start','ポーズ']]);
+  return {onBtn(k){if(!G.over&&o.btn)o.btn(G,k)}};
+};
+/* grid cursor helper for puzzle families */
+TC2.gridUI=function(cols,rows,x,y,cs,wrap=true){const g={cols,rows,x,y,cs,cx:Math.floor(cols/2),cy:Math.floor(rows/2),
+  move(k){const d={left:[-1,0],right:[1,0],up:[0,-1],down:[0,1]}[k];if(!d)return false;let nx=g.cx+d[0],ny=g.cy+d[1];if(wrap){nx=(nx+cols)%cols;ny=(ny+rows)%rows}else{nx=Math.max(0,Math.min(cols-1,nx));ny=Math.max(0,Math.min(rows-1,ny))}g.cx=nx;g.cy=ny;TC2.sfx('move');return true},
+  hit(px,py){const c=Math.floor((px-g.x)/g.cs),r=Math.floor((py-g.y)/g.cs);if(c>=0&&r>=0&&c<cols&&r<rows){g.cx=c;g.cy=r;return [c,r]}return null},
+  cx0(c){return g.x+c*g.cs},cy0(r){return g.y+r*g.cs},
+  cursor(ctx,col='#e9821c'){if(TC2.dev==='touch')return;const p=g.cs*.04;ctx.strokeStyle=col;ctx.lineWidth=Math.max(3,g.cs*.07);TC2.draw.rr(ctx,g.x+g.cx*g.cs+p,g.y+g.cy*g.cs+p,g.cs-2*p,g.cs-2*p,g.cs*.18);ctx.stroke()}};return g};
+TC2.shuffle=(a,r=Math.random)=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
 /* ================= GAME HOST ================= */
 TC2.runGame=async function(g,opts){
-  try{if(!TC2.games[g.id])await TC2.loadScript('games/'+g.id+'.js')}catch(e){TC2.toast(`${I('info')} ゲームを読み込めませんでした`);return}
+  try{await TC2.ensureGame(g)}catch(e){TC2.toast(`${I('info')} ゲームを読み込めませんでした`);return}
   const def=TC2.games[g.id];if(!def){TC2.toast('ゲームが見つかりません');return}
   const back=TC2.screen;
   const el=document.createElement('div');el.id='game';

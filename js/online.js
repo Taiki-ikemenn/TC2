@@ -16,13 +16,20 @@ TC2.signInDialog=function(title,lead,onOk){
    <div style="margin-top:1rem;color:var(--tx3);font-size:.9rem">アカウントは「たいアカウントセンター」で作れます</div>`,{style:'width:min(50rem,94vw)'});
   const msg=$('[data-msg]',m.box);
   const run=async(fn)=>{msg.className='msg';msg.textContent='サインインしています…';
-    const c=await TC2.cloudInit();if(!c){msg.textContent='オンラインにつながりません';return}
-    try{await fn(c);msg.className='msg ok';msg.textContent='サインインしました';m.close();await onOk(c)}catch(e){console.warn(e);msg.className='msg';msg.textContent=ERR[e.code]||('サインインできませんでした（'+(e.code||e.message)+'）');TC2.sfx('err')}};
+    const c=await TC2.cloudInit();if(!c){msg.textContent='オンラインにつながりません（ネット接続を確認してください）';return}
+    try{const u=await fn(c);if(!u&&sessionStorage.getItem('tc2_redirect')){msg.textContent='Googleのページに移動します…';return}}
+    catch(e){console.warn(e);msg.className='msg';msg.textContent=ERR[e.code]||('サインインできませんでした（'+(e.code||e.message)+'）');TC2.sfx('err');return}
+    msg.className='msg ok';msg.textContent='サインインしました';m.close();
+    try{await onOk(c)}catch(e){console.warn(e);TC2.linkError(e)}};
   $('[data-in]',m.box).addEventListener('click',()=>{const em=$('[data-em]',m.box).value.trim(),pw=$('[data-pw]',m.box).value;if(!em||!pw){msg.textContent='メールアドレスとパスワードを入れてね';TC2.sfx('err');return}run(c=>c.signIn(em,pw))});
   $('[data-g]',m.box).addEventListener('click',()=>run(c=>c.google()));
 };
-TC2.linkFlow=function(){const u=TC2.user;
-  TC2.signInDialog('たいアカウントと連携','サインインすると、このユーザーのデータがクラウドに保存されます。',async c=>{
+TC2.linkError=function(e){TC2.sfx('err');const code=(e&&(e.code||e.message))||'unknown';
+  TC2.modal(`<h2>${I('info','1.6rem','color:var(--ng)')} 連携できませんでした</h2><div class="lead" style="line-height:1.9">サインインはできましたが、TC2 のデータを読み書きできませんでした。<br>${code.includes('permission')?'Firestore のルールで、たいアカウントの <b>users/{自分のuid}</b> への書き込みが許可されているか確認してください。':'ネット接続を確認して、もう一度ためしてください。'}</div><div style="margin-top:1rem;color:var(--tx3);font-size:.9rem">エラー: ${TC2.esc(code)}</div>`,{style:'width:min(48rem,92vw)'})};
+TC2.linkFlow=function(){const u=TC2.user;sessionStorage.setItem('tc2_link_for',u.id);
+  TC2.signInDialog('たいアカウントと連携','サインインすると、このユーザーのデータがクラウドに保存されます。',c=>TC2.completeLink(c));
+};
+TC2.completeLink=async function(c){const u=TC2.user;{
     const au=c.current();
     const other=TC2.users().find(x=>x.id!==u.id&&x.link&&x.link.uid===au.uid);
     if(other){TC2.toast(`${I('info')} そのアカウントは「${esc(other.name)}」と連携済みです`);return}
@@ -34,8 +41,8 @@ TC2.linkFlow=function(){const u=TC2.user;
         {label:'このデバイスのデータを使う',icon:'tablet',sub:'クラウドを上書き',value:'local'}],{noClose:true})||'merge'}
     u.link={uid:au.uid,email:au.email,name:au.displayName||''};
     if(data)c.merge(u,data,how);
-    TC2.saveUser(u,true);TC2.applySettings();await c.push(u);TC2.toast(`${I('cloud')} たいアカウントと連携しました`);TC2.refresh();
-  });
+    TC2.saveUser(u,true);TC2.applySettings();await c.push(u);if(TC2.syncErr)throw TC2.syncErr;TC2.cloudOK=true;TC2.toast(`${I('cloud')} たいアカウントと連携しました`);TC2.refresh();
+  }
 };
 
 /* ---------------- online lobby ---------------- */
@@ -77,3 +84,8 @@ TC2.onlineLobby=function(g){return new Promise(async res=>{
   }));
 })};
 })();
+
+/* Google sign-in via redirect (home-screen app): finish the link after coming back */
+addEventListener('load',()=>{if(!sessionStorage.getItem('tc2_redirect'))return;sessionStorage.removeItem('tc2_redirect');
+  setTimeout(async()=>{const c=await TC2.cloudInit();if(!c)return;try{const au=await c.redirectResult()||c.current();if(!au){TC2.toast('Googleでサインインできませんでした');return}
+    const id=sessionStorage.getItem('tc2_link_for');if(id&&TC2.getUser(id)){document.querySelector('#boot')&&document.querySelector('#boot').remove();TC2.login(id);await TC2.completeLink(c)}}catch(e){TC2.linkError(e)}},800)});

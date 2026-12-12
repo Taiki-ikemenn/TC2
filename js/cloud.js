@@ -1,6 +1,6 @@
 /* TC2 cloud: tai-account (Firebase Auth) link, profile sync, online rooms */
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-app.js";
-import { getAuth, signInWithEmailAndPassword, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-auth.js";
+import { getAuth, signInWithEmailAndPassword, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, setPersistence, browserLocalPersistence, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-auth.js";
 import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, onSnapshot, arrayUnion, collection, query, where, getDocs, limit, runTransaction } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js";
 
 // tai-account project (same as たいアカウントセンター)
@@ -12,12 +12,13 @@ const firebaseConfig = {
   messagingSenderId: "579819210756",
   appId: "1:579819210756:web:7eba19a9d4c2ac7697cd51"
 };
-const app = initializeApp(firebaseConfig, "tc2");
+const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 const TC2 = window.TC2;
 
 let readyRes; const ready = new Promise(r => readyRes = r);
+setPersistence(auth, browserLocalPersistence).catch(() => {});
 onAuthStateChanged(auth, u => { readyRes(); if (TC2.user && TC2.user.link) state(TC2.user); });
 
 /* ---- profile filter / merge ---- */
@@ -56,14 +57,23 @@ const api = {
   ready,
   current: () => auth.currentUser,
   async signIn(email, pass) { await signInWithEmailAndPassword(auth, email, pass); return auth.currentUser; },
-  async google() { await signInWithPopup(auth, new GoogleAuthProvider()); return auth.currentUser; },
+  async google() {
+    const pv = new GoogleAuthProvider(); pv.setCustomParameters({ prompt: 'select_account' });
+    const standalone = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+    if (!standalone) { try { await signInWithPopup(auth, pv); return auth.currentUser; } catch (e) { if (!/popup|operation-not-supported|cancelled/.test(e.code || '')) throw e; } }
+    sessionStorage.setItem('tc2_redirect', '1'); await signInWithRedirect(auth, pv); return null; },
+  async redirectResult() { try { const r = await getRedirectResult(auth); return r && r.user; } catch (e) { throw e; } },
   async signOut() { try { await signOut(auth); } catch (e) {} },
-  async pull(uid) { const s = await getDoc(doc(db, 'tc2_profiles', uid)); if (!s.exists()) return null; try { return JSON.parse(s.data().profile); } catch (e) { return null; } },
+  async pull(uid) {
+    const s = await getDoc(doc(db, 'users', uid)); const d = s.exists() ? s.data() : null;
+    if (d && d.tc2) { try { return JSON.parse(d.tc2); } catch (e) {} }
+    try { const o = await getDoc(doc(db, 'tc2_profiles', uid)); if (o.exists()) return JSON.parse(o.data().profile); } catch (e) {}
+    return null; },
   async push(u) {
     if (!u || !u.link) return; await ready; if (!state(u)) return false;
     pushing = true;
-    try { await setDoc(doc(db, 'tc2_profiles', u.link.uid), { profile: JSON.stringify(pack(u)), name: u.name, updatedAt: Date.now() }); TC2.syncState = '最終同期 ' + TC2.timeStr(); }
-    catch (e) { console.warn(e); TC2.syncState = '同期に失敗（あとで再試行）'; }
+    try { await setDoc(doc(db, 'users', u.link.uid), { tc2: JSON.stringify(pack(u)), tc2Name: u.name, tc2Updated: Date.now() }, { merge: true }); TC2.syncState = '最終同期 ' + TC2.timeStr(); TC2.syncErr = null; }
+    catch (e) { console.warn(e); TC2.syncState = '同期に失敗（' + (e.code || e.message) + '）'; TC2.syncErr = e; }
     pushing = false; return true;
   },
   schedule() { clearTimeout(tmr); tmr = setTimeout(() => api.push(TC2.user), 2500); },

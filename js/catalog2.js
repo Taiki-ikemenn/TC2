@@ -49,3 +49,17 @@ TC2_ADD([
  {id:'amazons',t:'アマゾン',en:'AMAZONS',g:'board',m:['npc','local','online'],pl:'1〜2人',d:'女王を動かして矢を放ち、相手の行き場をなくす陣取りゲーム。',price:500,mo:'maze',pal:['#e9e2d0','#3a3d44','#e9821c'],tc:'#2b2f3a'},
  {id:'foxgeese',t:'キツネとガチョウ',en:'FOX & GEESE',g:'board',m:['npc','local','online'],pl:'1〜2人',d:'13羽のガチョウでキツネを囲めるか。キツネは飛びこえてガチョウを取る。',price:300,mo:'blobs',pal:['#9ccf7a','#ffffff','#e9821c'],tc:'#1f3d18'},
 ]);
+
+/* ---- batch 4: puzzle & action ---- */
+TC2_ADD([
+ {id:'nonogram',t:'ピクロス',en:'PICTURE LOGIC',g:'puzzle',m:['solo'],pl:'1人',d:'数字のヒントだけを頼りにマスをぬって絵を完成させる。問題は毎回自動で作られます。',price:300,mo:'grid',pal:['#f3efe7','#2b2f3a','#2f5fc4'],tc:'#2b2f3a'},
+ {id:'floodit',t:'カラーフラッド',en:'FLOOD IT',g:'puzzle',m:['solo'],pl:'1人',d:'色をえらんで左上から盤全体をぬりつぶす。少ない回数でクリアをめざそう。',price:0,mo:'grid',pal:['#eef1f5','#e2493f','#2f9ec4'],tc:'#2b2f3a'},
+ {id:'pipes',t:'パイプつなぎ',en:'PIPES',g:'puzzle',m:['solo'],pl:'1人',d:'タイルを回して、水源からすべてのパイプに水を届ける。レベルが上がると盤が広がる。',price:200,mo:'maze',pal:['#1f2a3a','#4fb3e8','#8a95a5']},
+ {id:'match3',t:'ジュエルそろえ',en:'JEWEL MATCH',g:'puzzle',m:['solo'],pl:'1人',d:'宝石を入れかえて3つ以上そろえる。連鎖でスコアが大きくなる60秒勝負。',price:300,mo:'blobs',pal:['#2a2342','#e2493f','#f5c23b']},
+ {id:'flappy',t:'ふわふわバード',en:'FLAP BIRD',g:'action',m:['solo'],pl:'1人',d:'ボタンではばたいて、土管のすきまをくぐりぬける。シンプルだけど止まらない。',price:0,mo:'bars',pal:['#9fd6f2','#3fa56a','#2f8a55']},
+ {id:'simon',t:'おぼえてタッチ',en:'MEMORY TONES',g:'puzzle',m:['solo'],pl:'1人',d:'光って鳴った順番をおぼえて、同じ順に押す。どこまで長く覚えられるか。',price:100,mo:'rings',pal:['#24272e','#e2493f','#2f9ec4']},
+ {id:'maze',t:'めいろ',en:'MAZE',g:'puzzle',m:['solo'],pl:'1人',d:'自動で作られる迷路をぬけてゴールへ。星を全部とるとボーナス。',price:0,mo:'maze',pal:['#eef3e6','#2b4a1c','#e9821c'],tc:'#2b4a1c'},
+ {id:'pong',t:'ピンポン',en:'PING PONG',g:'action',m:['npc','local'],pl:'1〜2人',d:'ラケットで打ち返す卓球ゲーム。NPCとも、ふたりでも遊べる。11点先取。',price:200,mo:'bars',pal:['#2f6f5a','#e9821c','#4fb3e8']},
+ {id:'stacker',t:'タワーつみ',en:'STACK TOWER',g:'action',m:['solo'],pl:'1人',d:'動くブロックをタイミングよく落として、高く積み上げる。',price:100,mo:'bars',pal:['#2a3a6a','#f5c23b','#e2493f']},
+ {id:'invaders',t:'スペースディフェンダー',en:'SPACE DEFENDER',g:'action',m:['solo'],pl:'1人',d:'並んでおりてくる敵をうちおとす、レトロなシューティング。',price:400,mo:'stars',pal:['#10142a','#9b6fd6','#4fb3e8']},
+]);

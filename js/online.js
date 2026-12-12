@@ -89,7 +89,7 @@ TC2.onlineLobby=function(g){return new Promise(async res=>{
 })();
 
 
-TC2.setPasswordFlow=async function(){const c=await TC2.cloudInit();if(!c)return;const au=c.current();if(!au){TC2.toast('先にたいアカウントでサインインしてください');return}
+TC2.setPasswordFlow=async function(){const $=TC2.$;const c=await TC2.cloudInit();if(!c)return;const au=c.current();if(!au){TC2.toast('先にたいアカウントでサインインしてください');return}
   const m=TC2.modal(`<h2>パスワードを設定</h2><div class="lead">${TC2.esc(au.email||'')} に、メールアドレスで入るためのパスワードをつけます。ホーム画面のTC2など、Googleのサインインが使えない場所で使えます。</div>
    <div class="field"><label>新しいパスワード（6文字以上）</label><input class="nv" type="password" data-osk="abc" data-pw data-first></div><div class="msg" data-msg></div><div class="btns"><button class="nv btnP" data-ok>${I('check')}設定する</button></div>`,{style:'width:min(46rem,92vw)'});
   $('[data-ok]',m.box).addEventListener('click',async()=>{const pw=$('[data-pw]',m.box).value;const msg=$('[data-msg]',m.box);if(pw.length<6){msg.textContent='6文字以上にしてね';return}

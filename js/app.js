@@ -386,12 +386,13 @@ TC2.boot=function(){
   const dark=document.documentElement.dataset.theme==='dark';
   function fr(){if(done)return;const w=innerWidth,h=innerHeight,d=Math.min(2,devicePixelRatio||1);if(cv.width!==w*d){cv.width=w*d;cv.height=h*d}c.setTransform(d,0,0,d,0,0);
     const t=t0==null?2.6+(performance.now()-start)/1000*0:(performance.now()-t0)/1000;TC2LOGO.draw(c,w,h,t0==null?2.6:t,{dark});
+    if(t0==null){try{for(const gp of navigator.getGamepads?navigator.getGamepads():[]){if(gp&&gp.buttons.some(b=>b&&(b.pressed||b.value>.5))){go();break}}}catch(e){}}
     if(t0!=null&&t>TC2LOGO.DUR){finish();return}requestAnimationFrame(fr)}
   requestAnimationFrame(fr);
   const layer=TC2.pushLayer({root:el,nav:false,onBtn:()=>{go();return true}});
-  const go=()=>{if(t0!=null)return;TC2.audioInit();el.querySelector('.bp').remove();t0=performance.now();TC2.playLogo()};
-  el.addEventListener('pointerdown',go);const kd=e=>{go()};addEventListener('keydown',kd,{once:false});
-  function finish(){done=true;removeEventListener('keydown',kd);TC2.popLayer(layer);el.style.opacity=0;setTimeout(()=>el.remove(),650);TC2.ensureFocus()}
+  const go=()=>{if(t0!=null)return;t0=performance.now();const bp=el.querySelector('.bp');if(bp)bp.remove();try{TC2.audioInit();TC2.playLogo()}catch(e){}};
+  el.addEventListener('pointerdown',go);const kd=e=>{go()};addEventListener('keydown',kd,{once:false});const gc=()=>go();addEventListener('gamepadconnected',gc);setTimeout(()=>{if(t0==null&&!done)go()},12000);
+  function finish(){done=true;removeEventListener('keydown',kd);removeEventListener('gamepadconnected',gc);TC2.popLayer(layer);el.style.opacity=0;setTimeout(()=>el.remove(),650);TC2.ensureFocus()}
 };
 window.addEventListener('load',()=>{
   TC2.userSelect();if(!/noboot/.test(location.search))TC2.boot();

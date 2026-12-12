@@ -103,6 +103,8 @@ function timerApp(){const u=TC2.user;const opts=[0,15,30,45,60,90,120];const d=t
   $$('[data-t]',el).forEach(b=>b.addEventListener('click',()=>{u.timer=+b.dataset.t;TC2.touch();TC2.toast(u.timer?`${I('clock')} 1日 ${u.timer} 分にしました`:'タイマーをオフにしました');timerApp()}));
   TC2.hints([['a','えらぶ'],['b','ホーム']]);TC2.setBg(TC2_ART.welcome)}
 
+/* time reward: every 10 minutes of TC2 open */
+setInterval(()=>{const u=TC2.user;if(!u||document.hidden)return;u.trw=(u.trw||0)+15;if(u.trw>=600){u.trw-=600;TC2.addCoins(100,'時間報酬（10分ごと）',true)}},15000);
 Object.assign(TC2.sysApps,{
   missions:{id:'missions',name:'ミッション',en:'DAILY MISSIONS',icon:'flag',bg:'linear-gradient(145deg,#f5b74a,#e07a1c)',desc:'毎日3つのミッション。たっせいするとコインがもらえます。3つ全部でボーナスとくじ引き券。',open:()=>missionApp(),dot:()=>TC2.missionReady()},
   kuji:{id:'kuji',name:'くじ引き',en:'LUCKY WHEEL',icon:'gift',bg:'linear-gradient(145deg,#f28ab0,#d9466f)',desc:'1日1回むりょうで回せるくじ。最大1000コイン。',open:()=>kujiApp(),dot:()=>TC2.user&&(TC2.user.kujiDay!==today()||TC2.user.kujiT>0)},

@@ -343,6 +343,55 @@ while added<944-len(E)+added and any(FAM.values()):
             TT.add(t);add(id,t,en,g,m,d,f2,pp,price=price,mo=mo,pal=pal)
     if len(E)>=944: break
 
+# ---- group 8: free install games (price 0, inst) ----
+R8=random.Random(88);base=list(E);CARF=('racer',)
+def tweak(e):
+    f=e['f'];p=dict(e['p']);tt=''
+    if f=='mnk': p['w']+=1;p['h']+=1;tt=' ワイド'
+    elif f=='kalah': p['seeds']+=1;tt=' たね+1'
+    elif f=='take': p['mis']=0 if p.get('mis') else 1;tt=' 逆ルール'
+    elif f=='lights': p['wrap']=0 if p.get('wrap') else 1;tt=' ループ' if p['wrap'] else ' ノーマル'
+    elif f=='slide': p['pic']=0 if p.get('pic') else 1;tt=' いろ' if p['pic'] else ' 数字'
+    elif f=='sudokuf': p['holes']=max(4,p['holes']-3);tt=' やさしい'
+    elif f=='minesf': p['m']=max(3,round(p['m']*.8));tt=' やさしい'
+    elif f=='merge': p['rocks']=p.get('rocks',0)+1;tt=' 岩+1'
+    elif f=='pairs':
+        if p.get('vs'): p['c'],p['r']=p['r'],p['c'];tt=' たて'
+        else: p['time']=(p.get('time') or 0)+60;tt=' じかん制'
+    elif f=='numtouch': p['shuf']=0 if p.get('shuf') else 1;tt=' シャッフル' if p['shuf'] else ' そのまま'
+    elif f=='hanoi': p['d']+=1;tt=' +1まい'
+    elif f=='peg': p['diag']=0 if p.get('diag') else 1;tt=' ななめ' if p['diag'] else ' たてよこ'
+    elif f=='codebreak': p['tries']+=3;tt=' やさしい'
+    elif f=='mathq': p['hi']=p['hi']*2;tt=' ワイド'
+    elif f=='reflex': p['time']=p.get('time',45)+15;tt=' ロング'
+    elif f=='collapse': p['k']=max(2,p.get('k',4)-1);tt=' へらし色'
+    elif f=='flood': p['k']=max(3,p.get('k',6)-1);tt=' へらし色'
+    elif f=='rhythm': p['bpm']=p['bpm']-15;p['spd']=round(p.get('spd',1)*.9,2);tt=' ゆっくり'
+    elif f=='timing':
+        if p['mode']=='stop': p['target']=p['target']+1;tt=' +1秒'
+        else: p['sp']=round(p['sp']*.8,2);tt=' やさしい'
+    elif f=='g3d':
+        if 'sp' in p: p['sp']=round(p['sp']*.8,2);tt=' やさしい'
+        elif p['t']=='maze': p['n']=p['n']+2;tt=' ひろい'
+        elif p['t']=='roll': p['size']=p['size']+2;tt=' ひろい'
+        else: p['time']=p.get('time',45)+15;tt=' ロング'
+    elif 'sp' in p: p['sp']=round(p['sp']*.8,2);tt=' やさしい'
+    else: return None
+    return p,tt
+cand=[e for e in base if e['f'] in ('racer','g3d') and (e['f']=='racer' or e['p'].get('t')=='drive')]+R8.sample([e for e in base if not (e['f']=='racer' or (e['f']=='g3d' and e['p'].get('t')=='drive'))],len(base)-50)
+n8=0
+for e in cand:
+    if n8>=500: break
+    r=tweak(e)
+    if not r: continue
+    p,tt=r;id=e['id']+'_f'
+    if id in IDS: continue
+    IDS.add(id);t=e['t']+tt;base_t=t;k=2
+    while t in TT: t=f'{base_t} {k}';k+=1
+    TT.add(t);car=e['f']=='racer' or e['p'].get('t')=='drive'
+    add(id,t,e['en']+' FREE',e['g'],e['m'],e['d']+('（車のゲーム）' if car else '')+'無料で入手できます。',e['f'],p,price=0,mo=e['mo'],pal=e['pal'])
+    E[-1]['inst']=1;n8+=1
+
 N = int(sys.argv[1]) if len(sys.argv) > 1 else len(E)
 out = E[:N]
 js = '/* ファミリー型ゲーム（tools/gen4.py で生成） */\nTC2_ADD(' + json.dumps(out, ensure_ascii=False, separators=(',',':')).replace('},{','},\n{') + ');\n'

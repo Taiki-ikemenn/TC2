@@ -47,3 +47,7 @@ git -c push.negotiate=true push origin main
 ```
 push が断られたら、最後の release コミットを `git reset --hard HEAD~1` で取り消し、`git pull --rebase origin main` してから release.py をもう一度実行して push する（force push はしない）。
 サイトは version.json を1分ごとに確認しているので、開いている人にもアップデートのお知らせが出る。
+
+## 6. ヘルプとゲームニュースについて
+- 「ヘルプ」ソフトの「ゲームの遊びかた」は、各ゲームの `help` テキストをそのまま表示する。だから help は遊び方がわかるようにきちんと書く。
+- 「ゲームニュース」の新作記事は catalog の `d`（説明）と、アップデートログ（release.py に渡す文）から自動で作られる。release.py にはタイトルを「／」区切りで必ず入れる。

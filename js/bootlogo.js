@@ -6,7 +6,9 @@ const L={frame:330,t1:22,t2:19,c:50,two:46};
 const ease=x=>x<=0?0:x>=1?1:1-Math.pow(1-x,3);
 const seg=(t,a,b)=>ease((t-a)/(b-a));
 let paths=null;
-function draw(c,w,h,t,o={}){if(!paths){paths={};for(const k in P)paths[k]=new Path2D(P[k])}
+function measure(){try{const ns='http://www.w3.org/2000/svg';const sv=document.createElementNS(ns,'svg');sv.setAttribute('width','0');sv.setAttribute('height','0');sv.style.position='absolute';document.body.appendChild(sv);
+  for(const k in P){const pa=document.createElementNS(ns,'path');pa.setAttribute('d',P[k]);sv.appendChild(pa);L[k]=Math.ceil(pa.getTotalLength())+4}sv.remove()}catch(e){L.two=70;L.c=60;L.frame=340}}
+function draw(c,w,h,t,o={}){if(!paths){paths={};for(const k in P)paths[k]=new Path2D(P[k]);measure()}
   const dark=o.dark;
   // background
   const g=c.createLinearGradient(0,0,w,h);g.addColorStop(0,dark?'#1b1e25':'#f5f3ef');g.addColorStop(1,dark?'#23262e':'#e6ebf1');c.fillStyle=g;c.fillRect(0,0,w,h);
@@ -18,7 +20,7 @@ function draw(c,w,h,t,o={}){if(!paths){paths={};for(const k in P)paths[k]=new Pa
   const S=Math.min(w/132*.42,h/44*.3);const lw=132*S,lh=44*S;const x0=w/2-lw/2,y0=h/2-lh/2-h*.03;
   const pop=t<1.05?1:1+.06*Math.sin(Math.min(1,(t-1.05)/.35)*Math.PI);
   c.save();c.translate(w/2,y0+lh/2);c.scale(pop,pop);c.translate(-lw/2,-lh/2);c.scale(S,S);c.lineCap='round';c.lineJoin='round';
-  const stroke=(k,k0,k1,col,wd)=>{const p=seg(t,k0,k1);if(p<=0)return;c.strokeStyle=col;c.lineWidth=wd;c.setLineDash([L[k],L[k]]);c.lineDashOffset=L[k]*(1-p);c.stroke(paths[k])};
+  const stroke=(k,k0,k1,col,wd)=>{const p=seg(t,k0,k1);if(p<=0)return;c.strokeStyle=col;c.lineWidth=wd;if(p>=1)c.setLineDash([]);else{c.setLineDash([L[k],L[k]]);c.lineDashOffset=L[k]*(1-p)}c.stroke(paths[k])};
   stroke('frame',0,.9,ink,2.4);stroke('t1',.45,.62,ink,4.2);stroke('t2',.55,.75,ink,4.2);stroke('c',.62,.95,ink,4.2);
   // glow ring behind the 2
   if(t>1.05){const k=Math.min(1,(t-1.05)/.8);c.setLineDash([]);c.strokeStyle=`rgba(233,130,28,${(1-k)*.5})`;c.lineWidth=1.5;c.beginPath();c.arc(96,24.5,6+k*28,0,7);c.stroke()}

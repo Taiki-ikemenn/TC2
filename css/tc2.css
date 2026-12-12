@@ -338,3 +338,6 @@ html,body{background:var(--bg2);height:100%;min-height:100vh;min-height:100dvh}
 #toasts{top:calc(1.4rem + var(--sat))}
 .tpad{bottom:var(--sab)}
 .osk{bottom:calc(1.2rem + var(--sab))}
+
+#bg,#boot{bottom:-160px!important}
+#boot canvas{height:calc(100% - 160px)!important}

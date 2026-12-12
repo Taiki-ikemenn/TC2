@@ -18,7 +18,8 @@ function show(name,html,layer){
   screenLayer=TC2.pushLayer(Object.assign({root:app},layer||{}));
   return app.firstElementChild;
 }
-TC2.refresh=()=>{const s=TC2.screen;if(s==='home')home();else if(s==='library')library();else if(s==='shop')shop();else if(s==='settings')settings(curSet)};
+TC2._show=(...a)=>show(...a);TC2._topbar=a=>topbar(a);TC2._wireTop=r=>wireTop(r);
+TC2.refresh=()=>{const s=TC2.screen;if(s==='home')home();else if(s==='library')library();else if(s==='shop')shop();else if(s==='settings')settings(curSet);else if(TC2.sysApps&&TC2.sysApps[s])TC2.sysApps[s].open()};
 
 /* ---------- topbar ---------- */
 function topbar(active){const u=TC2.user;
@@ -34,7 +35,7 @@ function wireTop(root){
   const cc=$('[data-cc]',root);if(cc)cc.addEventListener('click',()=>TC2.controlCenter());
   $$('[data-full]',root).forEach(b=>b.addEventListener('click',toggleFull));
 }
-function go(k){if(k==='home')home();else if(k==='library')library();else if(k==='shop')shop();else if(k==='settings')settings()}
+function go(k){if(k==='home')home();else if(k==='library')library();else if(k==='shop')shop();else if(k==='settings')settings();else if(TC2.sysApps&&TC2.sysApps[k])TC2.sysApps[k].open()}
 TC2.go=go;
 document.addEventListener('tc2:coins',()=>$$('[data-coins]').forEach(e=>e.textContent=TC2.fmt(TC2.user.coins)));
 const tabCycle=(dir)=>{const order=['home','library','shop'];const i=order.indexOf(TC2.screen);if(i<0)return;go(order[(i+dir+order.length)%order.length])};
@@ -118,6 +119,7 @@ function home(){
      <div class="tw" data-sys="shop"><button class="nv tile sysTile lift" style="background:linear-gradient(145deg,#f3a54a,#e57818);color:#fff">${I('bag')}</button><div class="nm">ショップ</div></div>
      ${row.map(g=>`<div class="tw" data-g="${g.id}"><button class="nv tile" ${g.id===(homeFocus||row[0]&&row[0].id)?'data-first':''}>${g.art}</button><div class="nm">${esc(g.t)}</div></div>`).join('')}
      <div class="tw" data-sys="library"><button class="nv tile sysTile glass" style="color:var(--tx)">${I('grid')}</button><div class="nm">ライブラリ（${owned.length}）</div></div>
+     ${(TC2.sysTiles?TC2.sysTiles():[]).map(a=>`<div class="tw" data-sys="${a.id}"><button class="nv tile sysTile" style="background:${a.bg};color:#fff">${I(a.icon)}</button><div class="nm">${a.name}</div></div>`).join('')}
    </div>
    <div class="hero" id="hero"></div>
    <div class="cards" id="cards"></div>`,{
@@ -139,6 +141,7 @@ function home(){
 function heroFor(tw){const h=$('#hero');if(!h)return;
   if(tw.dataset.sys==='shop'){TC2.setBg(TC2.byId('shooter').art);h.innerHTML=`<h1>ショップ</h1><div class="sub">SHOP</div><div class="desc">コインを使ってゲームを増やせます。コインはゲームで勝ったりクリアしたりすると手に入ります。</div>
     <div class="btns"><button class="nv btnP" data-hgo="shop">${I('bag')}ショップを開く</button></div>`;wireHero();return}
+  if(TC2.sysApps&&TC2.sysApps[tw.dataset.sys]){const a=TC2.sysApps[tw.dataset.sys];TC2.setBg(TC2_ART.welcome);h.innerHTML=`<h1>${a.name}</h1><div class="sub">${a.en}</div><div class="desc">${a.desc}</div><div class="btns"><button class="nv btnP" data-hgo="${a.id}">${I(a.icon)}${a.name}を開く</button></div>`;wireHero();return}
   if(tw.dataset.sys==='library'){h.innerHTML=`<h1>ライブラリ</h1><div class="sub">LIBRARY</div><div class="desc">持っているゲームの一覧です。オンライン対戦、NPC対戦、ひとり用などで絞り込めます。</div>
     <div class="btns"><button class="nv btnP" data-hgo="library">${I('grid')}ライブラリを開く</button></div>`;wireHero();return}
   const g=TC2.byId(tw.dataset.g);homeFocus=g.id;TC2.setBg(g.art);const s=TC2.user.stats[g.id];const fav=TC2.user.fav[g.id];
@@ -352,7 +355,7 @@ TC2.controlCenter=function(){
   const back=document.createElement('div');back.className='ccBack';
   back.innerHTML=`<div class="ccTop"><div class="glass2">${AVA(u.avatar,'4.4rem')}<div style="flex:1"><div style="font-size:1.4rem;font-weight:700">${esc(u.name)}</div><div style="color:var(--tx2);margin-top:.2rem">${I('coin','1.1rem','color:var(--ac)')} ${TC2.fmt(u.coins)}　${I('trophy','1.1rem','color:var(--ac)')} ${TC2.trophyCount()}　${u.link?I('cloud','1.1rem','color:var(--ok)')+' 同期'+(TC2.cloudOK?'中':'待ち'):''}</div></div></div>
    ${inGame?`<div class="glass2"><div class="tile" style="width:5rem;height:5rem;border-radius:1rem">${TC2.curGame.g.art}</div><div style="flex:1"><div style="color:var(--tx2);font-size:.9rem">プレイ中</div><div style="font-size:1.3rem;font-weight:700">${esc(TC2.curGame.g.t)}</div></div><button class="nv btnP" data-cc="resume" data-first>${I('play')}ゲームにもどる</button></div>`:''}</div>
-   <div class="ccRow">${[['home','ホーム','home'],['swap','ユーザー切替','switch'],['cloud','同期','sync'],[S.theme==='dark'?'sun':'moon',S.theme==='dark'?'明るく':'暗く','theme'],[S.audio.mute?'mute':'vol',S.audio.mute?'ミュート中':'音 ON','sfx'],['full','全画面','full'],['gear','設定','settings'],['power',inGame?'ゲーム終了':'電源','power']]
+   <div class="ccRow">${[['home','ホーム','home'],['swap','ユーザー切替','switch'],['cloud','同期','sync'],[S.theme==='dark'?'sun':'moon',S.theme==='dark'?'明るく':'暗く','theme'],[S.audio.mute?'mute':'vol',S.audio.mute?'ミュート中':'音 ON','sfx'],['camera','スクショ','shot'],['full','全画面','full'],['gear','設定','settings'],['power',inGame?'ゲーム終了':'電源','power']]
      .map(([ic,t,k],i)=>`<button class="nv ccB" data-cc="${k}" ${!inGame&&i===0?'data-first':''}><span class="c glass">${I(ic)}</span>${t}</button>`).join('')}</div>`;
   document.body.appendChild(back);const saved=TC2.getHints();
   const close=()=>{TC2.popLayer(layer);back.remove();if(TC2.curGame)TC2.curGame.resumeHints&&TC2.curGame.resumeHints();else TC2.hints(saved)};
@@ -366,6 +369,7 @@ TC2.controlCenter=function(){
     if(k==='theme'){S.theme=S.theme==='dark'?'light':'dark';TC2.touch();TC2.applySettings();close();TC2.controlCenter();return}
     if(k==='sfx'){S.audio.mute=!S.audio.mute;TC2.touch();TC2.audioApply();close();TC2.controlCenter();return}
     if(k==='full'){toggleFull();return}
+    if(k==='shot'){close();setTimeout(()=>TC2.screenshot(),250);return}
     if(k==='settings'){close();if(TC2.curGame)TC2.curGame.quit(true);settings();return}
     if(k==='power'){close();if(TC2.curGame){TC2.curGame.quit()}else TC2.userSelect();return}
   });

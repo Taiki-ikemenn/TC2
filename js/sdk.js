@@ -40,7 +40,7 @@ TC2.runGame=async function(g,opts){
   const def=TC2.games[g.id];if(!def){TC2.toast('ゲームが見つかりません');return}
   const back=TC2.screen;
   const el=document.createElement('div');el.id='game';
-  el.innerHTML=`<div class="gstage"></div><div class="ghud"><button class="gPause glass2" data-pause>${I('pause')}</button><div class="gTitle glass2">${esc(g.t)}</div><div class="gInfo glass2 hidden"></div><div style="flex:1"></div><button class="gPause glass2" data-full2 title="全画面">${I('full')}</button><button class="gPause glass2" data-cc2>${I('grid')}</button></div>`;
+  el.innerHTML=`<div class="gstage"></div><div class="ghud"><button class="gPause glass2" data-pause>${I('pause')}</button><div class="gTitle glass2">${esc(g.t)}</div><div class="gInfo glass2 hidden"></div><div style="flex:1"></div><button class="gPause glass2" data-shot title="スクリーンショット">${I('camera')}</button><button class="gPause glass2" data-full2 title="全画面">${I('full')}</button><button class="gPause glass2" data-cc2>${I('grid')}</button></div>`;
   document.body.appendChild(el);TC2.setBg(null);
   let inst=null,paused=false,loops=[],timers=[],tpadEl=null,touchHeld={},hintsArr=[],quitting=false;
   const stage=$('.gstage',el),info=$('.gInfo',el);
@@ -106,9 +106,9 @@ TC2.runGame=async function(g,opts){
     side:null,
   };
   function press(b,src,pad){if(paused)return;if(b==='start'){pauseMenu();return}if(inst&&inst.onBtn)inst.onBtn(b,{src,pad})}
-  const layer=TC2.pushLayer({root:el,nav:false,game:true,onBtn:(b,e)=>{if(b==='home'){TC2.controlCenter();return true}if(b==='select'){TC2.controlCenter();return true}press(b==='esc'?'start':b,e.src,e.pad);return true}});
+  const layer=TC2.pushLayer({root:el,nav:false,game:true,onBtn:(b,e)=>{if(b==='home'){TC2.controlCenter();return true}if(b==='select'){TC2.screenshot();return true}press(b==='esc'?'start':b,e.src,e.pad);return true}});
   $('[data-pause]',el).addEventListener('click',pauseMenu);
-  $('[data-cc2]',el).addEventListener('click',()=>TC2.controlCenter());$('[data-full2]',el).addEventListener('click',()=>TC2.toggleFull());
+  $('[data-cc2]',el).addEventListener('click',()=>TC2.controlCenter());$('[data-full2]',el).addEventListener('click',()=>TC2.toggleFull());$('[data-shot]',el).addEventListener('click',()=>TC2.screenshot());
   async function pauseMenu(){if(paused)return;paused=true;inst&&inst.pause&&inst.pause();
     const v=await TC2.choose('ポーズ',esc(g.t),[{label:'つづける',icon:'play',value:'go'},{label:'やりなおす',icon:'refresh',value:'re',dis:!!opts.online,disMsg:'オンライン対戦中はやりなおせません'},{label:'あそびかた',icon:'info',value:'help'},{label:'ゲームを終了',icon:'door',value:'quit'}],{cols:2});
     paused=false;inst&&inst.resume&&inst.resume();TC2.hints(hintsArr);

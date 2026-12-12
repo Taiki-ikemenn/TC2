@@ -80,8 +80,8 @@ function login(id){const u=TC2.getUser(id);if(!u)return;
 TC2.dailyBonus=function(){const u=TC2.user;if(!u)return;const d=new Date(),today=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();if(u.daily===today)return;
   const y=new Date(Date.now()-864e5),yd=y.getFullYear()+'-'+(y.getMonth()+1)+'-'+y.getDate();u.streak=u.daily===yd?(u.streak||1)+1:1;u.daily=today;
   const n=300+Math.min(6,u.streak-1)*100;setTimeout(()=>TC2.addCoins(n,`ログインボーナス（${u.streak}日目）`,true),900)};
-TC2.buy=function(g){const u=TC2.user;if(TC2.owned(g))return true;if(u.coins<g.price){TC2.sfx('err');TC2.toast(`${I('coin')} コインが ${TC2.fmt(g.price-u.coins)} 足りません。ゲームで遊ぶと増えます`);return false}
-  u.coins-=g.price;u.owned[g.id]=Date.now();TC2.touch();TC2.sfx('coin');document.dispatchEvent(new CustomEvent('tc2:coins'));TC2.toast(`${I('check')} ${esc(g.t)} をライブラリに追加しました`);return true};
+TC2.buy=function(g){const u=TC2.user;if(TC2.owned(g))return true;const pr=TC2.priceOf?TC2.priceOf(g):g.price;if(u.coins<pr){TC2.sfx('err');TC2.toast(`${I('coin')} コインが ${TC2.fmt(pr-u.coins)} 足りません。ゲームで遊ぶと増えます`);return false}
+  u.coins-=pr;u.owned[g.id]=Date.now();TC2.touch();TC2.sfx('coin');document.dispatchEvent(new CustomEvent('tc2:coins'));TC2.toast(`${I('check')} ${esc(g.t)} をライブラリに追加しました`);return true};
 TC2.login=login;
 async function userMenu(id){const u=TC2.getUser(id);if(!u)return;
   const v=await TC2.choose(esc(u.name),'このユーザーをどうしますか？',[{label:'遊ぶ',icon:'play',value:'play'},{label:'ユーザーを削除',icon:'trash',sub:'このデバイスから消します',value:'del'}],{cols:2,width:'44rem'});
@@ -124,7 +124,7 @@ function home(){
      <div class="tw" data-sys="shop"><button class="nv tile sysTile lift" style="background:linear-gradient(145deg,#f3a54a,#e57818);color:#fff">${I('bag')}</button><div class="nm">ショップ</div></div>
      ${row.map(g=>`<div class="tw" data-g="${g.id}"><button class="nv tile" ${g.id===(homeFocus||row[0]&&row[0].id)?'data-first':''}>${g.art}</button><div class="nm">${esc(g.t)}</div></div>`).join('')}
      <div class="tw" data-sys="library"><button class="nv tile sysTile glass" style="color:var(--tx)">${I('grid')}</button><div class="nm">ライブラリ（${owned.length}）</div></div>
-     ${(TC2.sysTiles?TC2.sysTiles():[]).map(a=>`<div class="tw" data-sys="${a.id}"><button class="nv tile sysTile" style="background:${a.bg};color:#fff">${I(a.icon)}</button><div class="nm">${a.name}</div></div>`).join('')}
+     ${(TC2.sysTiles?TC2.sysTiles():[]).map(a=>`<div class="tw" data-sys="${a.id}"><button class="nv tile sysTile" style="background:${a.bg};color:#fff;position:relative">${I(a.icon)}${a.dot&&a.dot()?'<span class="dotN" style="position:absolute;top:.6rem;right:.6rem"></span>':''}</button><div class="nm">${a.name}</div></div>`).join('')}
    </div>
    <div class="hero" id="hero"></div>
    <div class="cards" id="cards"></div>`,{
@@ -206,17 +206,17 @@ function library(){
 let shopCat='all',shopHi=0,shopTimer=null;
 function shop(){
   const feat=CAT.filter(g=>g.price>0);
-  const list=CAT.filter(g=>shopCat==='all'||g.g===shopCat).sort((a,b)=>(TC2.owned(a)-TC2.owned(b))||(b.price-a.price));
+  const list=CAT.filter(g=>shopCat==='all'||(shopCat==='sale'?TC2.onSale(g):g.g===shopCat)).sort((a,b)=>(TC2.owned(a)-TC2.owned(b))||(b.price-a.price));
   const el=show('shop',`${topbar('shop')}
    <div class="grid scroll" style="top:6.4rem"><div id="sh" class="shopHero nv" data-first></div>
-   <div class="cats">${[['all','すべて','grid'],...Object.entries(GEN).map(([k,v])=>[k,v[0],v[1]])].map(([k,t,ic])=>`<button class="nv cat glass ${k===shopCat?'on':''}" data-c="${k}">${I(ic)}${t}</button>`).join('')}</div>
-   <div class="secT">${I('bag')}${shopCat==='all'?'すべてのゲーム':GEN[shopCat][0]}<small>${list.length} タイトル</small></div>
-   <div class="gridIn">${list.map(g=>`<div class="gi"><button class="nv tile lift" data-g="${g.id}">${g.art}${tileTag(g)}${TC2.owned(g)?`<span class="price">${I('check')}入手済み</span>`:`<span class="price">${I('coin')}${TC2.fmt(g.price)}</span>`}</button><div class="t">${esc(g.t)}</div><div class="s">${GEN[g.g][0]}・${g.pl}</div></div>`).join('')}</div></div>`,{
+   <div class="cats">${[['all','すべて','grid'],['sale','今日のセール','gift'],...Object.entries(GEN).map(([k,v])=>[k,v[0],v[1]])].map(([k,t,ic])=>`<button class="nv cat glass ${k===shopCat?'on':''}" data-c="${k}">${I(ic)}${t}</button>`).join('')}</div>
+   <div class="secT">${I('bag')}${shopCat==='all'?'すべてのゲーム':shopCat==='sale'?'今日のセール（半額・毎日かわります）':GEN[shopCat][0]}<small>${list.length} タイトル</small></div>
+   <div class="gridIn">${list.map(g=>`<div class="gi"><button class="nv tile lift" data-g="${g.id}">${g.art}${tileTag(g)}${TC2.owned(g)?`<span class="price">${I('check')}入手済み</span>`:`<span class="price">${I('coin')}${TC2.onSale(g)?`<s style="opacity:.6;margin-right:.3rem">${TC2.fmt(g.price)}</s><b style="color:#e2493f">${TC2.fmt(TC2.priceOf(g))}</b>`:TC2.fmt(g.price)}</span>`}</button><div class="t">${esc(g.t)}</div><div class="s">${GEN[g.g][0]}・${g.pl}</div></div>`).join('')}</div></div>`,{
     onBack:()=>home(),onBtn:(b)=>{if(b==='l'||b==='r'){shopHi=(shopHi+(b==='r'?1:-1)+feat.length)%feat.length;hero();return true}}});
   wireTop(el);
   function hero(){const g=feat[shopHi%feat.length];const h=$('#sh');if(!h)return;TC2.setBg(g.art);
     h.innerHTML=`<div class="bl">${g.art}</div><div class="ha">${g.art}</div><div class="in"><div class="kick">${TC2.owned(g)?'入手済み':'おすすめ'}</div><h2>${esc(g.t)}</h2><p>${esc(g.d)}</p>
-     <div class="btns"><span class="btnP">${TC2.owned(g)?I('play')+'プレイ':I('coin')+TC2.fmt(g.price)+' で入手'}</span></div></div>
+     <div class="btns"><span class="btnP">${TC2.owned(g)?I('play')+'プレイ':I('coin')+TC2.fmt(TC2.priceOf(g))+' で入手'+(TC2.onSale(g)?'（セール中）':'')}</span></div></div>
      <div class="dots">${feat.map((x,i)=>`<i class="${i===shopHi%feat.length?'on':''}"></i>`).join('')}</div>`;
     h.onclick=()=>TC2.detail(g)}
   hero();clearInterval(shopTimer);shopTimer=setInterval(()=>{if(TC2.screen!=='shop'||TC2.topLayer()!==screenLayer){if(TC2.screen!=='shop')clearInterval(shopTimer);return}shopHi++;hero()},7000);
@@ -231,7 +231,7 @@ TC2.detail=function(g){if(!g)return;const u=TC2.user;const own=TC2.owned(g);cons
     <h2>${esc(g.t)}</h2><div class="lead">${GEN[g.g][0]}　${g.pl}</div><div class="pills">${modeTags(g)}</div>
     <div class="desc" style="font-size:1.05rem">${esc(g.d)}</div>
     <div class="pills">${s?`<span class="pill glass">${I('play')}${s.plays}回</span><span class="pill glass">${I('trophy')}${s.wins}勝</span>${s.best!=null?`<span class="pill glass">${I('crown')}ベスト ${esc(s.best)}</span>`:''}`:''}<span class="pill glass">${I('star')}トロフィー ${Object.keys(tr).length}</span></div>
-    <div class="btns">${own?`<button class="nv btnP" data-first data-play>${I('play')}プレイ</button>`:`<button class="nv btnP" data-first data-buy>${I('coin')}${TC2.fmt(g.price)} コインで入手</button><button class="nv btnS glass" data-trial>${I('play')}体験版（10秒）</button><span style="color:var(--tx2)">所持 ${TC2.fmt(u.coins)}</span>`}</div>
+    <div class="btns">${own?`<button class="nv btnP" data-first data-play>${I('play')}プレイ</button>`:`<button class="nv btnP" data-first data-buy>${I('coin')}${TC2.fmt(TC2.priceOf(g))} コインで入手${TC2.onSale(g)?`（セール 半額・もとは ${TC2.fmt(g.price)}）`:''}</button><button class="nv btnS glass" data-trial>${I('play')}体験版（10秒）</button><span style="color:var(--tx2)">所持 ${TC2.fmt(u.coins)}</span>`}</div>
    </div></div>`,{style:'width:min(66rem,94vw)'});
   const p=$('[data-play]',m.box);if(p)p.addEventListener('click',()=>{m.close();TC2.launch(g.id)});
   const b=$('[data-buy]',m.box);if(b)b.addEventListener('click',()=>{if(!TC2.buy(g))return;m.close();TC2.refresh();setTimeout(()=>TC2.detail(g),50)});

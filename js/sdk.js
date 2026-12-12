@@ -149,20 +149,20 @@ TC2.runGame=async function(g,opts){
   function help(){const h=(def.help||'').replace(/\{(\w+)\}/g,(m,b)=>TC2.glyph(b));paused=true;const m=TC2.modal(`<h2>あそびかた</h2><div class="desc" style="font-size:1.1rem;line-height:2;max-width:none">${h||esc(g.d)}</div>`,{onClose:()=>{paused=false;TC2.hints(hintsArr)}})}
   function destroyInst(){loops.forEach(f=>f());loops=[];timers.forEach(t=>{clearTimeout(t);clearInterval(t)});timers=[];api._cvs.forEach(o=>o.ro&&o.ro.disconnect());try{inst&&inst.destroy&&inst.destroy()}catch(e){console.warn(e)}inst=null;if(tpadEl){tpadEl.remove();tpadEl=null}api._bars.forEach(x=>x.remove());api._bars=[];touchHeld={};api.msg(null);api.hud(null)}
   function quit(silent){if(quitting)return;quitting=true;TC2.trial=false;if(trialEl)trialEl.remove();destroyInst();TC2.popLayer(layer);el.remove();TC2.curGame=null;TC2.bgm.stop();if(!silent){TC2.refresh();if(TC2.screen==='home'&&TC2.homeCards)TC2.homeCards()}}
-  const TRIAL=10;let trialLeft=TRIAL,trialEl=null;
+  const TRIAL=10;let trialLeft=TRIAL,trialEl=null,trialReset=true,trialShown=false;
   function trialEnd(){paused=true;inst&&inst.pause&&inst.pause();TC2.sfx('ok');
     const m=TC2.modal(`<div style="text-align:center"><div style="font-size:1rem;letter-spacing:.3em;color:var(--tx2)">TRIAL</div><h2 style="font-size:2.2rem;margin-top:.4rem">体験版はここまで</h2>
       <div class="lead">${esc(g.t)} を入手すると、時間を気にせず遊べます。<br>所持コイン ${TC2.fmt(TC2.user.coins)}</div>
-      <div class="btns" style="justify-content:center"><button class="nv btnP" data-first data-tb>${I('coin')}${TC2.fmt(g.price)} コインで入手</button><button class="nv btnS glass" data-tr>${I('refresh')}もう一度体験</button><button class="nv btnS glass" data-tq>${I('door')}終了</button></div></div>`,{onClose:()=>{if(!done)quit()}});
+      <div class="btns" style="justify-content:center"><button class="nv btnP" data-first data-tb>${I('coin')}${TC2.fmt(TC2.priceOf?TC2.priceOf(g):g.price)} コインで入手</button><button class="nv btnS glass" data-tr>${I('refresh')}もう一度体験</button><button class="nv btnS glass" data-tq>${I('door')}終了</button></div></div>`,{onClose:()=>{if(!done)quit()}});
     let done=false;
     $('[data-tb]',m.box).addEventListener('click',()=>{if(!TC2.buy(g))return;done=true;m.close();quit();setTimeout(()=>TC2.launch(g.id),80)});
-    $('[data-tr]',m.box).addEventListener('click',()=>{done=true;m.close();paused=false;api.restart()});
+    $('[data-tr]',m.box).addEventListener('click',()=>{done=true;m.close();paused=false;trialReset=true;trialShown=false;api.restart()});
     $('[data-tq]',m.box).addEventListener('click',()=>{done=true;m.close();quit()})}
   function start(){quitting=false;TC2.trial=!!opts.trial;
-    if(opts.trial){trialLeft=TRIAL;if(!trialEl){trialEl=document.createElement('div');trialEl.className='glass2';trialEl.style.cssText='position:absolute;top:calc(var(--sat,0px) + 1.1rem);left:50%;transform:translateX(-50%);z-index:9;padding:.5rem 1.2rem;border-radius:2rem;font-weight:800;font-size:1.05rem;pointer-events:none';el.appendChild(trialEl)}
+    if(opts.trial){if(trialReset){trialLeft=TRIAL;trialReset=false}if(!trialEl){trialEl=document.createElement('div');trialEl.className='glass2';trialEl.style.cssText='position:absolute;top:calc(var(--sat,0px) + 1.1rem);left:50%;transform:translateX(-50%);z-index:9;padding:.5rem 1.2rem;border-radius:2rem;font-weight:800;font-size:1.05rem;pointer-events:none';el.appendChild(trialEl)}
       const tick=()=>{trialEl.textContent=`体験版　のこり ${Math.max(0,Math.ceil(trialLeft))} 秒`};tick();
-      api.every(100,()=>{if(trialLeft<=0)return;trialLeft-=.1;tick();if(trialLeft<=0)trialEnd()})}
-    else{TC2.played(g.id);api.every(60000,()=>TC2.addCoins(20,'プレイ時間ボーナス',true))}try{inst=def.create(api)||{}}catch(e){console.error(e);TC2.toast('ゲームでエラーが起きました');}}
+      api.every(100,()=>{if(trialLeft<=0){if(!trialShown){trialShown=true;trialEnd()}return}trialLeft-=.1;tick();if(trialLeft<=0){trialShown=true;trialEnd()}})}
+    else{TC2.played(g.id);api.every(60000,()=>{TC2.addCoins(20,'プレイ時間ボーナス',true);TC2.playMinute&&TC2.playMinute()})}try{inst=def.create(api)||{}}catch(e){console.error(e);TC2.toast('ゲームでエラーが起きました');}}
   TC2.curGame={g,quit:(s)=>quit(s),resumeHints:()=>TC2.hints(hintsArr),api};
   TC2.sfx('start');start();TC2.bgm.play(def.bgm||{board:'board',card:'card',puzzle:'puzzle',action:'action'}[g.g]||'board',g.id);
 };

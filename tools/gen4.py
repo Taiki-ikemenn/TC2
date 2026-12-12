@@ -81,6 +81,35 @@ for L,K,dp,T,t,en in [(3,5,0,8,'いろあて3','CODE 3'),(4,6,0,10,'いろあて
   (4,8,0,9,'いろあて 8色','CODE 8 COLORS'),(3,6,1,7,'いろあて ミニ','MINI CODE'),(6,8,1,14,'いろあて6','CODE 6'),(4,5,1,8,'いろあて はやうち','QUICK CODE')]:
     add(f'cb_{L}{K}{dp}{T}',t,en,'puzzle',['solo'],f'{K}色から作られた{L}けたの色の並びを{T}回以内に当てる推理ゲーム。'+('同じ色が入ることもある。' if dp else ''),'codebreak',dict(len=L,colors=K,dup=dp,tries=T),mo='rings')
 
+# ---- group 3: action ----
+PJ={'rain':'いし','side':'よこ','ring':'まわり','bounce':'はねる','laser':'ビーム','seek':'おいかけ','mix':'ミックス'}
+PE2={'rain':'RAIN','side':'SIDE','ring':'RING','bounce':'BOUNCE','laser':'LASER','seek':'CHASER','mix':'MIX'}
+for pt in ['rain','side','ring','bounce','laser','seek','mix']:
+    for mv,sp,cn,suf,ensuf in [('xy',1,0,'','') ,('xy',1.4,1,'ハード',' HARD'),('x',1,1,'よこだけ',' LINE')]:
+        if pt in ('side','laser') and mv=='x' and False: pass
+        add(f'dg_{pt}_{mv}_{int(sp*10)}',f'{PJ[pt]}よけ{suf}',f'DODGE {PE2[pt]}{ensuf}','action',['solo'],f'{PJ[pt]}の攻撃をよけ続けるサバイバル。'+('左右だけで動く。' if mv=='x' else '')+('コインでボーナス。' if cn else ''),'dodge',dict(pat=pt,mv=mv,sp=sp,coin=cn),mo='stars',pal=random.choice(DARK))
+for id,t,en,pp,dd in [('dg_rain_hyper','いしよけ超','DODGE RAIN EX',dict(pat='rain',mv='xy',sp=1.9,coin=1),'とても速い石の雨。'),('dg_mix_hyper','ミックスよけ超','DODGE MIX EX',dict(pat='mix',mv='xy',sp=1.7,coin=1),'すべての攻撃が速く来る。'),('dg_bounce_x','はねるよけライン','DODGE BOUNCE LINE',dict(pat='bounce',mv='x',sp=1.2,coin=0),'左右だけではねる玉をよける。')]:
+    add(id,t,en,'action',['solo'],dd,'dodge',pp,mo='stars',pal=random.choice(DARK))
+for id,t,en,pp,dd in [('ct_basic','フルーツキャッチ','FRUIT CATCH',dict(),'くだものを受けとめる基本のキャッチ。'),('ct_bomb','ばくだんキャッチ','BOMB CATCH',dict(bomb=.2),'ばくだんをよけながら受けとめる。'),('ct_wind','かぜキャッチ','WINDY CATCH',dict(wind=1),'風で流されるくだものを追いかける。'),
+  ('ct_fast','スピードキャッチ','SPEED CATCH',dict(sp=1.5),'速く落ちてくる。'),('ct_time','30秒キャッチ','30 SEC CATCH',dict(time=30,gold=1),'30秒でどれだけ取れるか。'),('ct_time60','60秒キャッチ','60 SEC CATCH',dict(time=60,bomb=.15,gold=1),'60秒・ばくだんあり。'),
+  ('ct_small','ちびかごキャッチ','TINY BASKET',dict(w=60),'小さなかごで受けとめる。'),('ct_big','おおかごキャッチ','BIG BASKET',dict(w=150,sp=1.4),'大きなかご、でも速い。'),('ct_one','いっこもおとせない','NO MISS CATCH',dict(lives=1),'1こ落としたら終わり。'),
+  ('ct_storm','あらしキャッチ','STORM CATCH',dict(wind=1,bomb=.15,sp=1.2),'風とばくだん。'),('ct_star','ほしキャッチ','STAR CATCH',dict(gold=1,lives=5),'金の星をねらう。'),('ct_bombtime','ばくだん30秒','BOMB RUSH',dict(time=30,bomb=.3),'ばくだんだらけの30秒。'),
+  ('ct_windfast','かぜスピード','WINDY SPEED',dict(wind=1,sp=1.5),'風と速さ。'),('ct_smallbomb','ちびかごばくだん','TINY BOMB',dict(w=65,bomb=.2),'小さなかごとばくだん。'),('ct_marathon','キャッチマラソン','CATCH MARATHON',dict(lives=10,sp=.9),'10こ落とすまで続く。'),('ct_hard','キャッチ上級','CATCH EXPERT',dict(sp=1.6,bomb=.25,wind=1,w=80),'全部入りの上級。')]:
+    add(id,t,en,'action',['solo'],dd,'catcher',pp,mo='burst',pal=['#eaf5fb','#e2493f','#3fa56a','#2b4a1c'])
+for md,lab,en in [('run','ジャンプラン','JUMP RUN'),('dbl','2段ジャンプラン','DOUBLE JUMP RUN'),('flip','グラビティラン','GRAVITY RUN'),('hop','あしばジャンプ','PLATFORM HOP'),('duck','とりよけラン','DUCK RUN')]:
+    for sp,suf,es,colr in [(1,'','','#3fa56a'),(1.35,'ハード',' HARD','#c98a3a'),(1.7,'エクストリーム',' EXTREME','#9b6fd6')]:
+        add(f'jp_{md}_{int(sp*100)}',lab+suf,en+es,'action',['solo'],{'run':'障害物をとびこえて走る。','dbl':'2段ジャンプで高い障害物もこえる。','flip':'重力を反転して床と天井を走る。','hop':'足場から足場へわたる。','duck':'ジャンプとしゃがみを使い分ける。'}[md]+('スピードアップ版。' if sp>1 else ''),'jumper',dict(mode=md,sp=sp,col=colr),mo='bars',pal=random.choice(PALS))
+add('jp_flip_slow','やさしいグラビティラン','EASY GRAVITY RUN','action',['solo'],'ゆっくりの重力反転ラン。','jumper',dict(mode='flip',sp=.8),mo='bars',price=0)
+BL=[('rows',10,6,0,0,0,90,1,3),('pyramid',11,8,0,0,0,90,1,3),('checker',10,7,0,0,0,90,1,3),('frame',10,7,.3,0,0,90,1,3),('diamond',11,9,0,1,0,90,1,3),('stripes',12,6,.4,0,0,90,1,3),('wave',12,7,0,0,1,90,1,3),
+  ('random',10,7,.3,1,0,90,1.1,4),('smile',13,9,0,0,0,90,1,2),('columns',11,7,.5,0,0,80,1,3),('cross',11,9,0,1,0,90,1,3),('heart',13,10,0,0,0,90,1,2),('rows',12,8,.5,0,0,70,1.2,4),('pyramid',11,8,.4,1,1,90,1.1,4),
+  ('checker',12,8,0,1,1,100,1.15,4),('frame',12,9,.6,1,0,80,1.2,5),('diamond',13,11,.3,0,1,80,1.2,4),('stripes',12,7,0,1,0,120,1,3),('wave',13,8,.3,1,1,80,1.25,5),('random',12,8,.6,0,1,70,1.3,5),
+  ('rows',8,4,0,0,0,130,.85,2),('smile',13,9,.3,1,1,80,1.2,4),('heart',13,10,.4,1,0,80,1.2,3),('columns',12,8,0,0,1,90,1.1,4),('cross',13,11,.5,0,1,80,1.25,4),('checker',10,6,0,0,0,140,.8,2),('pyramid',13,10,.7,1,1,70,1.35,6),('rows',10,6,1,0,0,90,1.1,3)]
+LJ={'rows':'ならび','pyramid':'ピラミッド','checker':'いちまつ','frame':'わく','diamond':'ダイヤ','stripes':'しま','wave':'なみ','random':'ばらばら','smile':'にっこり','columns':'はしら','cross':'じゅうじ','heart':'ハート'}
+for i,(ly,cc,rr,hd,mu,mv,pw,sp,lv) in enumerate(BL):
+    tags=('かたい' if hd>.45 else '')+('マルチ' if mu else '')+('うごく' if mv else '')
+    nm=f'ブロックくずし {LJ[ly]}'+(f'・{tags}' if tags else '')+(' やさしい' if pw>=130 else '')
+    add(f'br_{i:02d}_{ly}',nm,f'BRICKS {ly.upper()} {i+1}','action',['solo'],f'{LJ[ly]}の形にならんだブロックをくずす。全{lv}ステージ。'+('かたいブロックが多い。' if hd>.45 else '')+('ボールがふえる。' if mu else '')+('ブロックが動く。' if mv else ''),'bricks',dict(lay=ly,c=cc,r=rr,hard=hd,multi=mu,move=mv,pw=pw,sp=sp,lv=lv),mo='bars',pal=random.choice(DARK))
+
 N = int(sys.argv[1]) if len(sys.argv) > 1 else len(E)
 out = E[:N]
 js = '/* ファミリー型ゲーム（tools/gen4.py で生成） */\nTC2_ADD(' + json.dumps(out, ensure_ascii=False, separators=(',',':')).replace('},{','},\n{') + ');\n'

@@ -1,6 +1,6 @@
 /* TC2 cloud: tai-account (Firebase Auth) link, profile sync, online rooms */
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-app.js";
-import { getAuth, signInWithEmailAndPassword, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, setPersistence, browserLocalPersistence, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-auth.js";
+import { getAuth, signInWithEmailAndPassword, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, setPersistence, EmailAuthProvider, linkWithCredential, browserLocalPersistence, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-auth.js";
 import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, onSnapshot, arrayUnion, collection, query, where, getDocs, limit, runTransaction } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js";
 
 // tai-account project (same as たいアカウントセンター)
@@ -60,8 +60,10 @@ const api = {
   async google() {
     const pv = new GoogleAuthProvider(); pv.setCustomParameters({ prompt: 'select_account' });
     const standalone = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
-    if (!standalone) { try { await signInWithPopup(auth, pv); return auth.currentUser; } catch (e) { if (!/popup|operation-not-supported|cancelled/.test(e.code || '')) throw e; } }
-    sessionStorage.setItem('tc2_redirect', '1'); await signInWithRedirect(auth, pv); return null; },
+    try { await signInWithPopup(auth, pv); return auth.currentUser; }
+    catch (e) { if (standalone && !/wrong-password|invalid-credential|user-disabled/.test(e.code || '')) { const x = new Error('standalone'); x.code = 'tc2/standalone-google'; x.orig = e; throw x; } throw e; } },
+  isGoogleOnly() { const u = auth.currentUser; return !!(u && u.providerData.some(p => p.providerId === 'google.com') && !u.providerData.some(p => p.providerId === 'password')); },
+  async setPassword(pass) { const u = auth.currentUser; await linkWithCredential(u, EmailAuthProvider.credential(u.email, pass)); },
   async redirectResult() { try { const r = await getRedirectResult(auth); return r && r.user; } catch (e) { throw e; } },
   async signOut() { try { await signOut(auth); } catch (e) {} },
   async pull(uid) {

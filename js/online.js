@@ -6,19 +6,22 @@ TC2.cloudInit=function(){
   if(!cloudP)cloudP=import(new URL('js/cloud.js',document.baseURI).href).then(m=>{TC2.cloud=m.default;return m.default}).catch(e=>{console.warn(e);cloudP=null;return null});
   return cloudP};
 const ERR={'auth/invalid-email':'メールアドレスの形がちがいます','auth/user-not-found':'そのアカウントは見つかりません','auth/wrong-password':'パスワードがちがいます','auth/invalid-credential':'メールアドレスかパスワードがちがいます',
-  'auth/too-many-requests':'回数が多すぎます。少し待ってください','auth/network-request-failed':'ネットにつながっていません','auth/popup-closed-by-user':'Googleのウィンドウが閉じられました','auth/popup-blocked':'ポップアップがブロックされました','auth/unauthorized-domain':'このサイトはGoogleログインが許可されていません（メールで入ってください）'};
+  'auth/too-many-requests':'回数が多すぎます。少し待ってください','auth/network-request-failed':'ネットにつながっていません','auth/popup-closed-by-user':'Googleのウィンドウが閉じられました','auth/popup-blocked':'ポップアップがブロックされました','auth/unauthorized-domain':'このサイトはGoogleログインが許可されていません（メールで入ってください）',
+  'tc2/standalone-google':'ホーム画面から開いたTC2では、Googleのサインインが使えないことがあります。メールアドレスとパスワードで入ってください（Googleで作ったアカウントは、下の説明を見てね）'};
 TC2.signInDialog=function(title,lead,onOk){
   const m=TC2.modal(`<h2>${title}</h2><div class="lead">${lead}</div>
    <div class="field"><label>メールアドレス</label><input class="nv" type="email" data-osk="abc" autocomplete="email" data-em placeholder="you@example.com" data-first></div>
    <div class="field"><label>パスワード</label><input class="nv" type="password" data-osk="abc" autocomplete="current-password" data-pw placeholder="6文字以上"></div>
    <div class="msg" data-msg></div>
    <div class="btns"><button class="nv btnP" data-in>${I('link')}サインイン</button><button class="nv btnS glass" data-g>${I('g')}Googleでサインイン</button></div>
-   <div style="margin-top:1rem;color:var(--tx3);font-size:.9rem">アカウントは「たいアカウントセンター」で作れます</div>`,{style:'width:min(50rem,94vw)'});
+   <div style="margin-top:1rem;color:var(--tx3);font-size:.9rem">アカウントは「たいアカウントセンター」で作れます</div>
+   <div class="hidden" data-gh style="margin-top:1rem;padding:1rem 1.2rem;border-radius:1rem;background:rgba(233,130,28,.1);line-height:1.8;font-size:.95rem">Googleで作ったアカウントの場合：<br>1. Safari で TC2 を開き、設定 › たいアカウント連携 から「Googleでサインイン」で連携<br>2. そこで「パスワードを設定」を押す<br>3. ホーム画面のTC2で、そのメールアドレスとパスワードで連携</div>`,{style:'width:min(50rem,94vw)'});
   const msg=$('[data-msg]',m.box);
   const run=async(fn)=>{msg.className='msg';msg.textContent='サインインしています…';
     const c=await TC2.cloudInit();if(!c){msg.textContent='オンラインにつながりません（ネット接続を確認してください）';return}
-    try{const u=await fn(c);if(!u&&sessionStorage.getItem('tc2_redirect')){msg.textContent='Googleのページに移動します…';return}}
-    catch(e){console.warn(e);msg.className='msg';msg.textContent=ERR[e.code]||('サインインできませんでした（'+(e.code||e.message)+'）');TC2.sfx('err');return}
+    try{const u=await fn(c);if(!u)throw Object.assign(new Error('no user'),{code:'auth/popup-closed-by-user'})}
+    catch(e){console.warn(e);msg.className='msg';msg.textContent=ERR[e.code]||('サインインできませんでした（'+(e.code||e.message)+'）');TC2.sfx('err');
+      if(e.code==='tc2/standalone-google')$('[data-gh]',m.box).classList.remove('hidden');return}
     msg.className='msg ok';msg.textContent='サインインしました';m.close();
     try{await onOk(c)}catch(e){console.warn(e);TC2.linkError(e)}};
   $('[data-in]',m.box).addEventListener('click',()=>{const em=$('[data-em]',m.box).value.trim(),pw=$('[data-pw]',m.box).value;if(!em||!pw){msg.textContent='メールアドレスとパスワードを入れてね';TC2.sfx('err');return}run(c=>c.signIn(em,pw))});
@@ -26,7 +29,7 @@ TC2.signInDialog=function(title,lead,onOk){
 };
 TC2.linkError=function(e){TC2.sfx('err');const code=(e&&(e.code||e.message))||'unknown';
   TC2.modal(`<h2>${I('info','1.6rem','color:var(--ng)')} 連携できませんでした</h2><div class="lead" style="line-height:1.9">サインインはできましたが、TC2 のデータを読み書きできませんでした。<br>${code.includes('permission')?'Firestore のルールで、たいアカウントの <b>users/{自分のuid}</b> への書き込みが許可されているか確認してください。':'ネット接続を確認して、もう一度ためしてください。'}</div><div style="margin-top:1rem;color:var(--tx3);font-size:.9rem">エラー: ${TC2.esc(code)}</div>`,{style:'width:min(48rem,92vw)'})};
-TC2.linkFlow=function(){const u=TC2.user;sessionStorage.setItem('tc2_link_for',u.id);
+TC2.linkFlow=function(){const u=TC2.user;
   TC2.signInDialog('たいアカウントと連携','サインインすると、このユーザーのデータがクラウドに保存されます。',c=>TC2.completeLink(c));
 };
 TC2.completeLink=async function(c){const u=TC2.user;{
@@ -85,7 +88,9 @@ TC2.onlineLobby=function(g){return new Promise(async res=>{
 })};
 })();
 
-/* Google sign-in via redirect (home-screen app): finish the link after coming back */
-addEventListener('load',()=>{if(!sessionStorage.getItem('tc2_redirect'))return;sessionStorage.removeItem('tc2_redirect');
-  setTimeout(async()=>{const c=await TC2.cloudInit();if(!c)return;try{const au=await c.redirectResult()||c.current();if(!au){TC2.toast('Googleでサインインできませんでした');return}
-    const id=sessionStorage.getItem('tc2_link_for');if(id&&TC2.getUser(id)){document.querySelector('#boot')&&document.querySelector('#boot').remove();TC2.login(id);await TC2.completeLink(c)}}catch(e){TC2.linkError(e)}},800)});
+
+TC2.setPasswordFlow=async function(){const c=await TC2.cloudInit();if(!c)return;const au=c.current();if(!au){TC2.toast('先にたいアカウントでサインインしてください');return}
+  const m=TC2.modal(`<h2>パスワードを設定</h2><div class="lead">${TC2.esc(au.email||'')} に、メールアドレスで入るためのパスワードをつけます。ホーム画面のTC2など、Googleのサインインが使えない場所で使えます。</div>
+   <div class="field"><label>新しいパスワード（6文字以上）</label><input class="nv" type="password" data-osk="abc" data-pw data-first></div><div class="msg" data-msg></div><div class="btns"><button class="nv btnP" data-ok>${I('check')}設定する</button></div>`,{style:'width:min(46rem,92vw)'});
+  $('[data-ok]',m.box).addEventListener('click',async()=>{const pw=$('[data-pw]',m.box).value;const msg=$('[data-msg]',m.box);if(pw.length<6){msg.textContent='6文字以上にしてね';return}
+    try{await c.setPassword(pw);m.close();TC2.toast(`${I('check')} パスワードを設定しました。メールアドレスでも入れます`);TC2.refresh()}catch(e){msg.textContent=(e.code==='auth/requires-recent-login'?'もう一度サインインしてからためしてください':'設定できませんでした（'+(e.code||e.message)+'）')}})};

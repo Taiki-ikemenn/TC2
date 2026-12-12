@@ -270,6 +270,7 @@ function settings(sec){curSet=sec||curSet;const u=TC2.user;
     else{const sy=S.sync;sb.innerHTML=`<h2>たいアカウント連携</h2><div class="acct glass">${I('cloud','3rem','color:var(--ac)')}<div style="flex:1"><div style="font-size:1.3rem;font-weight:700">${esc(u.link.name||u.link.email)}</div><div style="color:var(--tx2)">${esc(u.link.email||'')}</div>
       <div class="stat ${TC2.cloudOK?'ok':TC2.cloudNeedLogin?'ng':''}"><i></i>${TC2.cloudOK?'同期中　'+esc(TC2.syncState||''):TC2.cloudNeedLogin?'もう一度サインインが必要です':'接続中…'}</div></div></div>
       ${TC2.cloudNeedLogin?row('link','サインインし直す','','',`data-a="relink"`):row('refresh','今すぐ同期','','',`data-a="sync"`)}
+      ${TC2.cloud&&TC2.cloud.isGoogleOnly&&TC2.cloud.isGoogleOnly()?row('lock','パスワードを設定','Googleのアカウントに、メールアドレスで入るためのパスワードをつけます（ホーム画面のTC2用）','',`data-a="setpw"`):''}
       ${[['settings','設定・オプション','gear'],['saves','セーブデータ','save'],['trophies','トロフィー','trophy'],['coins','コインと購入したゲーム','coin'],['stats','記録（プレイ回数・ベスト）','crown']].map(([k,t,ic])=>row(ic,t+'を同期','',tg(sy[k]),`data-sync="${k}"`)).join('')}
       ${row('door','連携を解除','このデバイスのデータは残ります','',`data-a="unlink"`)}`}}
   if(curSet==='display'){sb.innerHTML=`<h2>画面</h2>${row(S.theme==='dark'?'moon':'sun','テーマ','明るい / 暗い',S.theme==='dark'?'暗い':'明るい',`data-a="theme"`)}
@@ -328,6 +329,7 @@ function settings(sec){curSet=sec||curSet;const u=TC2.user;
     if(a==='glyph'){const o=['auto','xbox','ps'];S.glyph=o[(o.indexOf(S.glyph)+1)%3];TC2.touch();rerender()}
     if(a==='tpad'){const o=['auto','on','off'];S.tpad=o[(o.indexOf(S.tpad)+1)%3];TC2.touch();rerender()}
     if(a==='link'||a==='relink')TC2.linkFlow();
+    if(a==='setpw')TC2.setPasswordFlow();
     if(a==='sync'){const c=await TC2.cloudInit();if(c){await c.syncNow(u);rerender()}}
     if(a==='unlink'){if(await TC2.confirm('連携を解除しますか？','このデバイスのデータはそのまま残ります。クラウドのデータも消えません。','解除する','やめる')){const c=await TC2.cloudInit();u.link=null;TC2.touch();c&&c.signOut();TC2.cloudOK=false;rerender()}}
   }

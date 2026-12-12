@@ -139,6 +139,45 @@ for md,ta,hd,sp,t,en in [('stop',5,0,1,'ぴったり5秒','JUST 5 SEC'),('stop',
     ('zone',0,0,1.4,'ゲージストップ はやい','FAST GAUGE'),('zone',0,0,.8,'ゲージストップ やさしい','EASY GAUGE'),('ring',0,0,1,'リングあわせ','RING MATCH'),('ring',0,0,1.4,'リングあわせ はやい','FAST RING'),('stop',15,1,1,'かくれ15秒','HIDDEN 15 SEC')]:
     add(f'tm_{md}_{ta}_{hd}_{int(sp*10)}',t,en,'action',['solo'],{'stop':f'{ta}秒ぴったりで止める感覚ゲーム。'+('とちゅうから数字が消える。' if hd else ''),'zone':'動く針をゾーンで止める。','ring':'ちぢむ輪を円に重ねる。'}[md],'timing',dict(mode=md,target=ta,hide=hd,sp=sp),mo='rings')
 
+# ---- group 5: brain & cards ----
+OPJ={'add':'たし算','sub':'ひき算','mul':'かけ算','div':'わり算','mix':'ミックス計算','missing':'□うめ計算','compare':'どっちが大きい','make10':'あわせていくつ','double':'2ばい計算','chain':'れんぞく計算'}
+OPE={'add':'ADDITION','sub':'SUBTRACTION','mul':'MULTIPLY','div':'DIVISION','mix':'MIXED MATH','missing':'MISSING NUMBER','compare':'WHICH IS BIGGER','make10':'MAKE TEN','double':'DOUBLE IT','chain':'CHAIN MATH'}
+RG={'s':(1,9,'1けた'),'m':(10,99,'2けた'),'l':(100,999,'3けた')}
+MD={'time':('60秒','60 SEC'),'q':('20問','20 Q'),'sudden':('サドンデス','SUDDEN')}
+combos=[]
+for op in ['add','sub','mul','div','mix','missing','chain']:
+    for rg in (['s','m'] if op in('mul','div','missing') else ['s','m','l']):
+        for md in ['time','q','sudden']:
+            combos.append((op,rg,md))
+for op in ['compare','make10','double']:
+    for rg in ['s','m']:
+        for md in ['time','q']:
+            combos.append((op,rg,md))
+random.shuffle(combos)
+for op,rg,md in combos[:53]:
+    lo,hi,rl=RG[rg]
+    if op=='make10' and rg=='m': lo,hi,rl=1,99,'100'
+    add(f'mq_{op}_{rg}_{md}',f'{OPJ[op]} {rl} {MD[md][0]}',f'{OPE[op]} {rg.upper()} {MD[md][1]}','puzzle',['solo'],f'{rl}の{OPJ[op]}。'+{'time':'60秒で何問とけるか。','q':'20問のタイムアタック。','sudden':'まちがえるまで続くサドンデス。'}[md],'mathq',dict(op=op,lo=lo,hi=hi,mode=md),mo='grid',pal=random.choice(PALS),price=random.choice([0,0,100,100,200]))
+RF=[('odd',2,45,1,'いろちがいさがし','ODD COLOR'),('odd',3,60,1.3,'いろちがいさがし ハード','ODD COLOR HARD'),('odd',2,30,.8,'いろちがい30秒','ODD COLOR 30'),('odd',4,60,1.6,'いろちがい 達人','ODD COLOR EXPERT'),
+    ('shape',3,45,1,'かたちちがいさがし','ODD SHAPE'),('shape',4,60,1,'かたちちがい ハード','ODD SHAPE HARD'),('shape',2,30,1,'かたちちがい30秒','ODD SHAPE 30'),('shape',5,60,1,'かたちちがい 達人','ODD SHAPE EXPERT'),
+    ('stroop',0,30,1,'もじのいろ30秒','COLOR WORDS 30'),('stroop',0,60,1,'もじのいろ60秒','COLOR WORDS 60'),('stroop',0,45,1,'もじのいろ','COLOR WORDS'),('stroop',0,90,1,'もじのいろ マラソン','COLOR WORDS MARATHON'),
+    ('react',0,0,1,'はんのうテスト','REACTION TEST'),('react',0,0,1,'はやおしテスト','QUICK PRESS'),
+    ('count',0,30,1,'いくつあった30秒','QUICK COUNT 30'),('count',0,60,1,'いくつあった','QUICK COUNT'),('count',0,90,1,'いくつあった マラソン','QUICK COUNT MARATHON'),('count',0,45,1,'しゅんかんカウント','FLASH COUNT'),
+    ('odd',5,90,1.2,'いろちがい マラソン','ODD COLOR MARATHON'),('shape',3,90,1,'かたちちがい マラソン','ODD SHAPE MARATHON'),('odd',3,45,1,'いろちがい ふつう','ODD COLOR NORMAL'),('shape',4,45,1,'かたちちがい ふつう','ODD SHAPE NORMAL'),('stroop',0,20,1,'もじのいろ20秒','COLOR WORDS 20'),('count',0,20,1,'いくつあった20秒','QUICK COUNT 20')]
+for i,(md,n,tm,df,t,en) in enumerate(RF):
+    add(f'rf_{md}_{i:02d}',t,en,'puzzle',['solo'],{'odd':'1つだけ色がちがうタイルを見つける。','shape':'1つだけ形がちがうものを見つける。','stroop':'文字の意味ではなく色をえらぶ。','react':'緑になった瞬間に押す反応速度テスト。','count':'一瞬だけ出る点の数を当てる。'}[md]+(f'{tm}秒。' if tm else ''),'reflex',dict(mode=md,n=n or 2,time=tm or 45,diff=df),mo='blobs',pal=random.choice(PALS),price=random.choice([0,100,100,200]))
+for w,h,k,ri,mv,t,en in [(10,10,3,0,0,'まとめけし','COLLAPSE'),(12,10,4,0,0,'まとめけし ワイド','COLLAPSE WIDE'),(14,12,5,0,0,'まとめけし 大盤','COLLAPSE BIG'),(8,8,3,0,0,'ミニまとめけし','MINI COLLAPSE'),(10,10,4,0,15,'まとめけし 15手','COLLAPSE 15 MOVES'),
+    (12,12,5,0,25,'まとめけし 25手','COLLAPSE 25 MOVES'),(10,12,4,1,0,'せりあがりけし','RISING COLLAPSE'),(12,14,5,1,0,'せりあがりけし ハード','RISING COLLAPSE HARD'),(8,10,3,1,0,'せりあがりけし やさしい','RISING COLLAPSE EASY'),
+    (16,10,6,0,0,'6色まとめけし','SIX COLOR COLLAPSE'),(10,10,2,0,10,'2色10手','TWO COLOR TEN'),(12,10,3,0,20,'まとめけし 20手','COLLAPSE 20 MOVES'),(14,8,4,0,0,'よこながけし','LONG COLLAPSE'),(8,14,4,1,0,'たてながせりあがり','TALL RISING')]:
+    add(f'co_{w}{h}_{k}_{ri}_{mv}',t,en,'puzzle',['solo'],f'{w}×{h}・{k}色のブロックをまとめて消す。'+('下からせりあがる。' if ri else '')+(f'{mv}手まで。' if mv else ''),'collapse',dict(w=w,h=h,k=k,rise=ri,moves=mv),mo='blobs',pal=random.choice(PALS))
+for n,k,vs,t,en in [(10,4,0,'いろぬり ミニ','FLOOD MINI'),(14,6,0,'いろぬり14','FLOOD 14'),(18,6,0,'いろぬり18','FLOOD 18'),(14,8,0,'8色いろぬり','FLOOD 8 COLORS'),(20,7,0,'いろぬり 大盤','FLOOD BIG'),
+    (10,5,1,'じんちとり ミニ','TERRITORY MINI'),(14,6,1,'じんちとり','TERRITORY'),(18,7,1,'じんちとり 大盤','TERRITORY BIG'),(12,8,1,'じんちとり 8色','TERRITORY 8 COLORS'),(16,5,1,'じんちとり 5色','TERRITORY 5 COLORS')]:
+    add(f'fl_{n}_{k}_{vs}',t,en,'puzzle',['npc'] if vs else ['solo'],(f'NPCと色をえらびあって陣地を広げる。' if vs else '左上から色をぬり広げて1色にする。')+f'{n}×{n}・{k}色。','flood',dict(n=n,k=k,vs=vs),mo='grid',pal=random.choice(PALS))
+for tp,wr,ps,t,en,dd in [('golf',0,1,'ゴルフ','GOLF SOLITAIRE','台札と1ちがいのカードを取っていく。'),('golf',1,1,'ゴルフ つながり','GOLF WRAP','KとAもつながるゴルフ。'),('tripeaks',1,1,'トライピークス','TRIPEAKS','3つの山を連続で取りくずす。'),
+    ('tripeaks',0,1,'トライピークス ハード','TRIPEAKS HARD','KとAがつながらないトライピークス。'),('pyramid',0,1,'ピラミッド','PYRAMID','合計13になる2枚を取る。'),('pyramid',0,3,'ピラミッド 3回めくり','PYRAMID THREE PASS','山札を3回までめくれるピラミッド。'),
+    ('acesup',0,1,'エースアップ','ACES UP','同じマークの弱いカードを捨てていく。'),('pyramid',0,2,'ピラミッド 2回めくり','PYRAMID TWO PASS','山札を2回までめくれる。'),('golf',1,1,'ゴルフ れんぞく','GOLF STREAK','連続で取るほど高得点のゴルフ。')]:
+    add(f'so_{tp}_{wr}_{ps}' + ('b' if t.endswith('れんぞく') else ''),t,en,'card',['solo'],dd,'soli',dict(type=tp,wrap=wr,passes=ps),mo='domino',pal=['#2f6f5a','#ffffff','#e2493f','#ffffff'])
+
 N = int(sys.argv[1]) if len(sys.argv) > 1 else len(E)
 out = E[:N]
 js = '/* ファミリー型ゲーム（tools/gen4.py で生成） */\nTC2_ADD(' + json.dumps(out, ensure_ascii=False, separators=(',',':')).replace('},{','},\n{') + ');\n'

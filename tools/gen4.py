@@ -110,6 +110,35 @@ for i,(ly,cc,rr,hd,mu,mv,pw,sp,lv) in enumerate(BL):
     nm=f'ブロックくずし {LJ[ly]}'+(f'・{tags}' if tags else '')+(' やさしい' if pw>=130 else '')
     add(f'br_{i:02d}_{ly}',nm,f'BRICKS {ly.upper()} {i+1}','action',['solo'],f'{LJ[ly]}の形にならんだブロックをくずす。全{lv}ステージ。'+('かたいブロックが多い。' if hd>.45 else '')+('ボールがふえる。' if mu else '')+('ブロックが動く。' if mv else ''),'bricks',dict(lay=ly,c=cc,r=rr,hard=hd,multi=mu,move=mv,pw=pw,sp=sp,lv=lv),mo='bars',pal=random.choice(DARK))
 
+# ---- group 4: more action ----
+SJ={'wave':'へんたい','zig':'ジグザグ','dive':'きゅうこうか','rock':'いんせき','swarm':'むれ','turret':'ほうだい'}
+WJ={'single':'','spread':'スプレッド','laser':'レーザー','twin':'ツイン'}
+SH=[('wave','single',1,0),('wave','spread',1.2,1),('zig','twin',1,0),('zig','laser',1.3,1),('dive','single',1,0),('dive','spread',1.3,1),('rock','single',1,0),('rock','laser',1.2,1),
+    ('swarm','spread',1,0),('swarm','twin',1.3,1),('turret','twin',1,0),('turret','laser',1.3,1),('wave','laser',1.5,1),('zig','spread',1.5,1),('dive','twin',1.5,1),('rock','twin',1.5,0),
+    ('swarm','laser',1.6,1),('turret','spread',1.6,1),('wave','twin',.85,0),('rock','spread',.85,0),('dive','laser',1,1),('zig','single',1.2,1),('turret','single',1.1,0),('swarm','single',1.1,0)]
+for i,(pt,wp,sp,bs) in enumerate(SH):
+    add(f'sh_{pt}_{wp}_{int(sp*100)}',f'スターシューター {SJ[pt]}'+(f'・{WJ[wp]}' if WJ[wp] else '')+(' ハード' if sp>=1.5 else ''),f'STAR SHOOTER {pt.upper()} {wp.upper()}','action',['solo'],f'{SJ[pt]}の敵をうちおとすシューティング。'+(f'武器は{WJ[wp]}。' if WJ[wp] else '')+('ボス戦あり。' if bs else '')+('速い。' if sp>=1.5 else ''),'shmup',dict(pat=pt,wep=wp,sp=sp,boss=bs),mo='stars',pal=random.choice(DARK))
+SN=[(20,0,'none',1,0,0,'へびゲーム','SNAKE CLASSIC'),(16,1,'none',1,0,0,'ループへび','WRAP SNAKE'),(20,0,'box',1,0,0,'はこへび','BOX SNAKE'),(20,1,'cross',1,0,0,'じゅうじへび','CROSS SNAKE'),(20,1,'pillars',1.1,0,0,'はしらへび','PILLAR SNAKE'),
+    (22,1,'rooms',1.1,0,0,'へやへび','ROOM SNAKE'),(20,1,'random',1,0,0,'いわへび','ROCK SNAKE'),(14,0,'none',1.4,0,0,'はやへび','FAST SNAKE'),(24,1,'none',1,0,3,'ぐんぐんへび','GROW SNAKE'),(16,0,'none',1,0,0,'へび20','SNAKE TO 20'),
+    (20,1,'none',1,1,0,'へびバトル','SNAKE BATTLE'),(20,0,'box',1,1,0,'へびバトル はこ','SNAKE BATTLE BOX'),(22,1,'pillars',1.1,1,0,'へびバトル はしら','SNAKE BATTLE PILLARS'),(18,1,'cross',1.2,1,0,'へびバトル じゅうじ','SNAKE BATTLE CROSS')]
+for n,wr,mp,sp,vs,gr,t,en in SN:
+    gl=20 if t=='へび20' else 0
+    add(f'sn_{n}_{wr}_{mp}_{int(sp*10)}_{vs}_{gr}',t,en,'action',['npc'] if vs else ['solo'],('NPCのへびと対決。' if vs else '')+f'{n}×{n}の'+('ループする' if wr else '')+'フィールドでエサを食べて長くなる。'+({'none':'','box':'まわりはかべ。','cross':'十字のかべ。','pillars':'柱がたくさん。','rooms':'部屋にわかれている。','random':'岩が散らばる。'}[mp])+('1こで3つのびる。' if gr else '')+(f'長さ{gl}でクリア。' if gl else ''),'snakes',dict(n=n,wrap=wr,map=mp,sp=sp,vs=vs,grow=gr or 1,goal=gl),mo='maze',pal=['#eef3e6','#3fa56a','#e2493f','#2b4a1c'])
+for c,r,tm,bd,sp,gd,t,en in [(3,3,30,0,1,0,'もぐらたたき30','WHACK 30'),(4,3,30,.2,1,0,'うさぎにちゅうい','DONT HIT BUNNY'),(4,4,40,.15,1.2,1,'もぐらたたき16','WHACK 16'),(3,2,20,0,1.3,0,'もぐら20秒','WHACK SPRINT'),(5,3,45,.25,1.1,1,'もぐらまつり','WHACK FESTIVAL'),
+    (3,3,60,.1,1,1,'もぐら60秒','WHACK 60'),(2,2,20,0,1.6,0,'もぐら4つ穴','WHACK FOUR'),(4,4,30,.35,1.4,1,'もぐら上級','WHACK EXPERT'),(5,4,40,.2,1.3,1,'もぐら20穴','WHACK 20 HOLES'),(3,3,30,.3,1,1,'きんもぐら','GOLDEN MOLE')]:
+    add(f'wh_{c}{r}_{tm}_{int(bd*100)}_{int(sp*10)}',t,en,'action',['solo'],f'{c*r}この穴から出てくるもぐらを{tm}秒でたたく。'+('うさぎはたたかない。' if bd else '')+('金のもぐらは5点。' if gd else ''),'whack',dict(c=c,r=r,time=tm,bad=bd,sp=sp,gold=gd),mo='burst',pal=['#bfe3a0','#9a6b4a','#e2493f','#2b4a1c'])
+for L,bpm,dn,ln,spd,t,en in [(3,90,.45,35,1,'リズムタップ やさしい','RHYTHM EASY'),(3,120,.55,40,1.1,'リズムタップ3','RHYTHM THREE'),(4,100,.5,40,1,'リズムタップ','RHYTHM TAP'),(4,120,.6,45,1.15,'リズムタップ ふつう','RHYTHM NORMAL'),(4,140,.65,50,1.3,'リズムタップ むずかしい','RHYTHM HARD'),
+    (4,160,.7,50,1.45,'リズムタップ げきむず','RHYTHM EXTREME'),(5,110,.55,45,1.1,'リズムタップ5','RHYTHM FIVE'),(5,140,.65,50,1.3,'リズムタップ5 むずかしい','RHYTHM FIVE HARD'),(3,150,.6,40,1.4,'はやうちリズム3','RHYTHM RUSH'),
+    (4,80,.4,60,.9,'のんびりリズム','RHYTHM RELAX'),(4,128,.75,40,1.25,'ぎっしりリズム','RHYTHM DENSE'),(5,170,.7,45,1.5,'リズムタップ5 げきむず','RHYTHM FIVE EXTREME'),(3,110,.7,60,1.1,'リズムマラソン','RHYTHM MARATHON'),(4,150,.5,30,1.6,'スピードノーツ','SPEED NOTES')]:
+    add(f'rt_{L}_{bpm}_{int(dn*100)}_{ln}',t,en,'action',['solo'],f'{L}レーンのリズムゲーム。テンポ{bpm}、約{ln}秒。','rhythm',dict(lanes=L,bpm=bpm,dens=dn,len=ln,spd=spd),mo='bars',pal=random.choice(DARK))
+for ln,sp,fu,ni,oi,fr,t,en in [(3,1,0,0,0,0,'ハイウェイ','HIGHWAY'),(4,1.1,0,0,0,0,'ハイウェイ4','HIGHWAY FOUR'),(5,1.2,0,0,0,0,'ワイドハイウェイ','WIDE HIGHWAY'),(3,1,1,0,0,0,'ガソリンレース','FUEL RACE'),(3,1.1,0,1,0,0,'よるのハイウェイ','NIGHT HIGHWAY'),
+    (3,1.1,0,0,1,0,'オイルロード','OIL ROAD'),(4,1,0,0,0,1,'フリーハンドル','FREE STEER'),(4,1.2,1,0,1,0,'ラリーロード','RALLY ROAD'),(5,1.3,1,1,0,0,'よるのガソリンレース','NIGHT FUEL RACE'),(3,1.5,0,0,0,0,'スピードハイウェイ','SPEED HIGHWAY'),
+    (4,1.3,0,1,1,1,'よるのフリーラン','NIGHT FREE RUN'),(2,1.2,0,0,0,0,'2車線ダッシュ','TWO LANE DASH'),(5,1,1,0,1,1,'ロングドライブ','LONG DRIVE'),(4,1.6,0,0,0,0,'ターボハイウェイ','TURBO HIGHWAY')]:
+    add(f'rc_{ln}_{int(sp*10)}_{fu}{ni}{oi}{fr}',t,en,'action',['solo'],f'{ln}車線の道路で前の車をよけて走る。'+('ガソリンを取りながら。' if fu else '')+('夜道で見えにくい。' if ni else '')+('オイルですべる。' if oi else '')+('なめらかにハンドルを切る。' if fr else ''),'racer',dict(lanes=ln,sp=sp,fuel=fu,night=ni,oil=oi,free=fr),mo='bars',pal=['#55585e','#2f5fc4','#f5c23b'])
+for md,ta,hd,sp,t,en in [('stop',5,0,1,'ぴったり5秒','JUST 5 SEC'),('stop',10,1,1,'かくれ10秒','HIDDEN 10 SEC'),('stop',3,0,1,'ぴったり3秒','JUST 3 SEC'),('stop',7,1,1,'かくれ7秒','HIDDEN 7 SEC'),('zone',0,0,1,'ゲージストップ','GAUGE STOP'),
+    ('zone',0,0,1.4,'ゲージストップ はやい','FAST GAUGE'),('zone',0,0,.8,'ゲージストップ やさしい','EASY GAUGE'),('ring',0,0,1,'リングあわせ','RING MATCH'),('ring',0,0,1.4,'リングあわせ はやい','FAST RING'),('stop',15,1,1,'かくれ15秒','HIDDEN 15 SEC')]:
+    add(f'tm_{md}_{ta}_{hd}_{int(sp*10)}',t,en,'action',['solo'],{'stop':f'{ta}秒ぴったりで止める感覚ゲーム。'+('とちゅうから数字が消える。' if hd else ''),'zone':'動く針をゾーンで止める。','ring':'ちぢむ輪を円に重ねる。'}[md],'timing',dict(mode=md,target=ta,hide=hd,sp=sp),mo='rings')
+
 N = int(sys.argv[1]) if len(sys.argv) > 1 else len(E)
 out = E[:N]
 js = '/* ファミリー型ゲーム（tools/gen4.py で生成） */\nTC2_ADD(' + json.dumps(out, ensure_ascii=False, separators=(',',':')).replace('},{','},\n{') + ');\n'

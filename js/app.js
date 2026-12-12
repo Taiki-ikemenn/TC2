@@ -25,12 +25,14 @@ function topbar(active){const u=TC2.user;
   return `<div class="topbar"><div class="brand">${LOGO('2.1rem')}</div>
   <div class="tabs">${[['home','ホーム','home'],['library','ライブラリ','grid'],['shop','ショップ','bag']].map(([k,t,ic])=>`<button class="nv tab ${active===k?'on':''}" data-go="${k}">${I(ic)}<span class="tl">${t}</span></button>`).join('')}</div>
   <div class="tbr"><span class="chipC glass">${I('coin')}<span data-coins>${TC2.fmt(u.coins)}</span></span>
-   <button class="nv ibtn glass" data-go="settings" title="設定">${I('gear')}</button>
+   <button class="nv ibtn glass" data-full title="全画面">${I('full')}</button>
+   <button class="nv ibtn glass ${TC2.upd&&TC2.upd.available?'badge':''}" data-go="settings" title="設定">${I('gear')}</button>
    <button class="nv me glass" data-cc>${AVA(u.avatar,'2.8rem')}<span>${esc(u.name)}</span>${u.link?`<span class="netdot ${TC2.cloudOK?'on':''}"></span>`:''}</button>
    <span class="clock">${TC2.timeStr()}</span></div></div>`}
 function wireTop(root){
   $$('[data-go]',root).forEach(b=>b.addEventListener('click',()=>go(b.dataset.go)));
   const cc=$('[data-cc]',root);if(cc)cc.addEventListener('click',()=>TC2.controlCenter());
+  $$('[data-full]',root).forEach(b=>b.addEventListener('click',toggleFull));
 }
 function go(k){if(k==='home')home();else if(k==='library')library();else if(k==='shop')shop();else if(k==='settings')settings()}
 TC2.go=go;
@@ -60,18 +62,18 @@ TC2.userSelect=function(){
     <button class="nv uItem" data-import><span class="addCircle">${I('cloud')}</span><span class="un">たいアカウント</span><span class="ul">から読み込む</span></button>
    </div>
    <div class="infoBar glass">${I('cloud')}<span>ユーザーはアカウントなしで作れます。あとで「たいアカウント」と連携すると、設定やセーブデータが別のデバイスでも同期されます</span></div>
-  </div><div class="devs" id="devs"></div>`,{onBack:()=>{},onBtn:(b)=>{if(b==='x'){addUser();return true}if(b==='y'){const f=TC2.topLayer().focus;if(f&&f.dataset.u)userMenu(f.dataset.u);return true}}});
+  </div><button class="nv ibtn glass" data-full style="position:absolute;top:2rem;right:2.4rem;width:3.6rem;height:3.6rem;font-size:1.6rem" title="全画面">${I('full')}</button><div class="devs" id="devs"></div>`,{onBack:()=>{},onBtn:(b)=>{if(b==='x'){addUser();return true}if(b==='y'){const f=TC2.topLayer().focus;if(f&&f.dataset.u)userMenu(f.dataset.u);return true}}});
   $$('[data-u]',el).forEach(b=>b.addEventListener('click',()=>login(b.dataset.u)));
   $('[data-add]',el).addEventListener('click',addUser);
-  $('[data-import]',el).addEventListener('click',importUser);
+  $('[data-import]',el).addEventListener('click',importUser);$$('[data-full]',el).forEach(b=>b.addEventListener('click',toggleFull));
   TC2.hints([['a','決定'],['x','ユーザーを追加'],['y','ユーザーの操作']]);devs();
 };
 function devs(){const d=$('#devs');if(!d)return;const pad=Object.keys(TC2.pads).length>0;
   d.innerHTML=`<span class="${pad?'on':''}">${I('pad')}${pad?'コントローラー 接続中':'コントローラー'}</span><span class="${TC2.dev==='touch'?'on':''}">${I('touch')}タッチ</span><span class="${TC2.dev==='kb'?'on':''}">${I('kb')}キーボード</span>`}
 document.addEventListener('tc2:dev',devs);
 function login(id){const u=TC2.getUser(id);if(!u)return;
-  u.settings=Object.assign(TC2.defSettings(),u.settings);u.settings.sync=Object.assign(TC2.defSettings().sync,u.settings.sync||{});
-  TC2.user=u;TC2.setLast(id);TC2.applySettings();TC2.sfx('start');
+  u.settings=Object.assign(TC2.defSettings(),u.settings);u.settings.audio=Object.assign(TC2.defAudio(),u.settings.audio||{});if(u.settings.sfx===false){u.settings.audio.mute=true;delete u.settings.sfx}u.settings.sync=Object.assign(TC2.defSettings().sync,u.settings.sync||{});
+  TC2.user=u;TC2.setLast(id);TC2.devAudio=null;TC2.applySettings();TC2.sfx('start');TC2.bgm.play('menu');
   if(u.link)TC2.cloudInit().then(c=>c&&c.resume(u)).catch(()=>{});
   home();}
 TC2.login=login;
@@ -250,11 +252,11 @@ TC2.launch=async function(id){const g=TC2.byId(id);if(!g)return;
 TC2.played=function(gid){const u=TC2.user;u.recent=[gid,...(u.recent||[]).filter(x=>x!==gid)].slice(0,20);TC2.stat(gid,s=>{s.plays++;s.last=Date.now()})};
 
 /* ================= SETTINGS ================= */
-let curSet='user';
-const SN=[['user','ユーザー','user'],['account','たいアカウント連携','link'],['display','画面','screen'],['sound','サウンド','vol'],['control','操作','pad'],['data','セーブデータ','save'],['system','システム','chip']];
+let curSet='user';let slide=()=>{};
+const SN=[['user','ユーザー','user'],['account','たいアカウント連携','link'],['display','画面','screen'],['sound','サウンド','vol'],['control','操作','pad'],['data','セーブデータ','save'],['update','ソフトウェアアップデート','dl'],['system','システム','chip']];
 function settings(sec){curSet=sec||curSet;const u=TC2.user;
-  const el=show('settings',`${topbar('')}<div class="setWrap"><div class="setNav">${SN.map(([k,t,ic])=>`<button class="nv sn ${k===curSet?'on':''}" data-sn="${k}" ${k===curSet?'data-first':''}>${I(ic)}${t}</button>`).join('')}</div>
-    <div class="setBody glass scroll" id="sb"></div></div>`,{onBack:()=>home()});
+  const el=show('settings',`${topbar('')}<div class="setWrap"><div class="setNav">${SN.map(([k,t,ic])=>`<button class="nv sn ${k===curSet?'on':''}" data-sn="${k}" ${k===curSet?'data-first':''}>${I(ic)}${t}${k==='update'&&TC2.upd&&TC2.upd.available?'<span class="dotN"></span>':''}</button>`).join('')}</div>
+    <div class="setBody glass scroll" id="sb"></div></div>`,{onBack:()=>home(),onDir:(d,el)=>{if(el&&el.dataset.sl&&(d==='left'||d==='right')){slide(el.dataset.sl,d==='right'?.1:-.1);return true}}});
   wireTop(el);
   $$('[data-sn]',el).forEach(b=>b.addEventListener('click',()=>{curSet=b.dataset.sn;settings()}));
   const sb=$('#sb');const row=(ic,t,sub,right,attr='')=>`<button class="nv srow" ${attr}><span class="si">${I(ic)}</span><span class="st"><b>${t}</b>${sub?`<small>${sub}</small>`:''}</span><span class="sv">${right||''}</span></button>`;
@@ -272,7 +274,27 @@ function settings(sec){curSet=sec||curSet;const u=TC2.user;
       ${row('door','連携を解除','このデバイスのデータは残ります','',`data-a="unlink"`)}`}}
   if(curSet==='display'){sb.innerHTML=`<h2>画面</h2>${row(S.theme==='dark'?'moon':'sun','テーマ','明るい / 暗い',S.theme==='dark'?'暗い':'明るい',`data-a="theme"`)}
     ${row('screen','表示の大きさ','テレビや小さい画面に合わせる',{1:'ふつう',0.9:'小さめ',1.12:'大きめ'}[S.scale||1]||'ふつう',`data-a="scale"`)}${row('full','全画面表示','ブラウザのバーを消します','',`data-a="full"`)}`}
-  if(curSet==='sound'){sb.innerHTML=`<h2>サウンド</h2>${row(S.sfx?'vol':'mute','効果音','',tg(S.sfx),`data-a="sfx"`)}${row('vol','音量','',Math.round(S.vol*100)+'%　'+I('minus')+' '+I('plus'),`data-a="vol"`)}`}
+  const A=S.audio;const pct=v=>Math.round(v*100);
+  const sl=(ic,t,sub,k,ind)=>`<div class="nv srow" data-sl="${k}" tabindex="0" style="${ind?'padding-left:3.2rem':''}"><span class="si">${I(ic)}</span><span class="st"><b>${t}</b>${sub?`<small>${sub}</small>`:''}</span><span class="slw"><span class="slb"><i style="width:${pct(A[k])}%"></i></span><b>${pct(A[k])}</b></span></div>`;
+  if(curSet==='sound'){sb.innerHTML=`<h2>サウンド</h2>
+    ${row(A.mute?'mute':'vol','ミュート（すべての音を消す）','コントロールセンターからも切り替えられます',tg(A.mute),`data-a="mute"`)}
+    ${sl('vol','マスター音量','すべての音の大きさ','master')}
+    <div class="secT" style="margin:1.4rem 0 .4rem;font-size:1.1rem">${I('music')}BGM</div>
+    ${sl('music','BGM 全体','','bgm')}${sl('home','メニューのBGM','ホームやショップで流れる曲','bgmMenu',1)}${sl('pad','ゲーム中のBGM','ジャンルごとに曲が変わります','bgmGame',1)}
+    <div class="secT" style="margin:1.4rem 0 .4rem;font-size:1.1rem">${I('sliders')}効果音（SE）</div>
+    ${sl('sliders','効果音 全体','','se')}${sl('touch','操作音','カーソル移動・決定・もどる','seUi',1)}${sl('bolt','ゲームの効果音','石を置く音、ジャンプ、爆発など','seGame',1)}${sl('trophy','通知音','トロフィー・コイン・お知らせ','seNotify',1)}${sl('star','起動のサウンドロゴ','','seLogo',1)}
+    ${row('star','起動時にサウンドロゴを鳴らす','',tg(A.logoOn),`data-a="logoOn"`)}${row('play','サウンドロゴを聞いてみる','','',`data-a="logoTry"`)}
+    <div style="margin-top:1rem;color:var(--tx3);font-size:.9rem">コントローラーとキーボードは、えらんだ行で 左右 を押すと音量が変わります。</div>`}
+  if(curSet==='update'){const U=TC2.upd;const r=U.remote;
+    sb.innerHTML=`<h2>ソフトウェアアップデート</h2><div class="acct glass">${I(U.available?'dl':'check','3rem',`color:${U.available?'var(--ac)':'var(--ok)'}`)}<div style="flex:1">
+      <div style="font-size:1.35rem;font-weight:700">${U.available?`新しいバージョン ${esc(r.version)} があります`:U.err?'確認できませんでした':r?'最新のバージョンです':'確認しています…'}</div>
+      <div style="color:var(--tx2);margin-top:.3rem">いまのバージョン ${TC2.ver}${r?`　／　公開中 ${esc(r.version)}（${esc(r.date||'')}）`:''}</div>
+      <div style="color:var(--tx3);margin-top:.2rem;font-size:.9rem">${U.lastCheck?'最後に確認: '+new Date(U.lastCheck).toLocaleTimeString('ja-JP'):''}　自動確認は1分ごと</div></div></div>
+     ${row('refresh','アップデートを確認','いますぐ新しいバージョンがないか調べます','',`data-a="updCheck"`)}
+     ${row('dl','最新にアップデート（再読み込み）',U.available?`バージョン ${esc(r.version)} に更新します`:'最新のファイルを読み込み直します','',`data-a="updApply"`)}
+     ${row('clock','自動でアップデートを確認','ずっと新しいバージョンを見張ります',tg(S.autoUpd!==false),`data-a="autoUpd"`)}
+     <div class="secT" style="margin:1.6rem 0 .6rem;font-size:1.15rem">${I('edit')}アップデートログ</div>
+     ${(U.log||[]).map(e=>`<div class="nv srow" style="align-items:flex-start"><span class="si">${I(TC2.verCmp(e.v,TC2.ver)>0?'dl':'check')}</span><span class="st"><b>バージョン ${esc(e.v)}　<span style="color:var(--tx3);font-weight:400;font-size:.9rem">${esc(e.date||'')}</span></b><small style="line-height:1.8;font-size:.95rem;color:var(--tx2)">${(e.items||[]).map(x=>'・'+esc(x)).join('<br>')}</small></span></div>`).join('')||'<div class="empty">ログを読み込んでいます</div>'}`}
   if(curSet==='control'){sb.innerHTML=`<h2>操作</h2>${row('pad','ボタンの表示','A/B 式 か ○× 式',{auto:'自動',xbox:'A B X Y',ps:'○ × △ □'}[S.glyph],`data-a="glyph"`)}
     ${row('touch','画面のタッチ操作パッド','アクションゲームで表示',{auto:'自動',on:'いつも表示',off:'表示しない'}[S.tpad],`data-a="tpad"`)}
     <div style="margin-top:1.4rem;line-height:2;color:var(--tx2);font-size:1rem"><b style="color:var(--tx)">コントローラー</b>　十字キー/スティック: 移動　${TC2.glyph('a')} 決定　${TC2.glyph('b')} もどる　${TC2.glyph('l')}${TC2.glyph('r')} タブ切替　HOME/SELECT: コントロールセンター<br>
@@ -284,7 +306,12 @@ function settings(sec){curSet=sec||curSet;const u=TC2.user;
   $$('[data-a]',sb).forEach(b=>b.addEventListener('click',()=>act(b.dataset.a)));
   $$('[data-sync]',sb).forEach(b=>b.addEventListener('click',()=>{S.sync[b.dataset.sync]=!S.sync[b.dataset.sync];TC2.touch();rerender()}));
   $$('[data-del]',sb).forEach(b=>b.addEventListener('click',async()=>{const g=TC2.byId(b.dataset.del);if(await TC2.confirm('記録を消しますか？',`${esc(g.t)} のセーブデータと記録を消します`,'消す','やめる')){delete u.stats[g.id];delete u.saves[g.id];TC2.touch();rerender()}}));
-  function rerender(){const f=TC2.topLayer().focus;const k=f&&(f.dataset.a||f.dataset.sync||f.dataset.del);settings();const n=k&&$(`[data-a="${k}"],[data-sync="${k}"]`,app);if(n)TC2.focus(n,true)}
+  $$('[data-sl]',sb).forEach(r=>{const bar=$('.slb',r);bar.addEventListener('pointerdown',e=>{const b=bar.getBoundingClientRect();const v=Math.max(0,Math.min(1,(e.clientX-b.left)/b.width));setSl(r.dataset.sl,Math.round(v*20)/20)})});
+  function setSl(k,v){A[k]=Math.max(0,Math.min(1,Math.round(v*100)/100));TC2.touch();TC2.audioApply();const r=$(`[data-sl="${k}"]`,sb);if(r){$('.slb i',r).style.width=pct(A[k])+'%';$('.slw b',r).textContent=pct(A[k])}
+    const demo={seUi:()=>TC2.sfx('ok'),seGame:()=>TC2.sfx('place'),seNotify:()=>TC2.sfx('coin'),seLogo:()=>TC2.tone(1047,.3,'sine',.2,0,0,'seLogo'),se:()=>TC2.sfx('place'),master:()=>TC2.sfx('ok')}[k];if(demo)demo()}
+  slide=(k,d)=>setSl(k,(A[k]||0)+d);
+  if(curSet==='update'&&!TC2.upd.remote)TC2.upd.check().then(()=>{if(TC2.screen==='settings'&&curSet==='update')rerender()});
+  function rerender(){const f=TC2.topLayer().focus;const k=f&&(f.dataset.a||f.dataset.sync||f.dataset.del||f.dataset.sl);settings();const n=k&&$(`[data-a="${k}"],[data-sync="${k}"],[data-sl="${k}"]`,app);if(n)TC2.focus(n,true)}
   async function act(a){
     if(a==='edit')userForm('なまえとアイコン',u,(n,av)=>{u.name=n;u.avatar=av;TC2.touch();rerender()});
     if(a==='switch')TC2.userSelect();
@@ -292,8 +319,12 @@ function settings(sec){curSet=sec||curSet;const u=TC2.user;
     if(a==='theme'){S.theme=S.theme==='dark'?'light':'dark';TC2.touch();TC2.applySettings();rerender()}
     if(a==='scale'){const o=[1,1.12,0.9];S.scale=o[(o.indexOf(S.scale||1)+1)%3];TC2.touch();TC2.applySettings();rerender()}
     if(a==='full')toggleFull();
-    if(a==='sfx'){S.sfx=!S.sfx;TC2.touch();rerender()}
-    if(a==='vol'){S.vol=Math.round(((S.vol+.2)%1.2)*10)/10;if(S.vol>1)S.vol=0;if(S.vol===0)S.vol=.2;TC2.touch();TC2.sfx('ok');rerender()}
+    if(a==='mute'){A.mute=!A.mute;TC2.touch();TC2.audioApply();rerender()}
+    if(a==='logoOn'){A.logoOn=!A.logoOn;TC2.touch();TC2.audioApply();rerender()}
+    if(a==='logoTry'){TC2.playLogo()}
+    if(a==='updCheck'){await TC2.upd.check(true);rerender()}
+    if(a==='updApply'){TC2.upd.apply()}
+    if(a==='autoUpd'){S.autoUpd=S.autoUpd===false;TC2.touch();rerender()}
     if(a==='glyph'){const o=['auto','xbox','ps'];S.glyph=o[(o.indexOf(S.glyph)+1)%3];TC2.touch();rerender()}
     if(a==='tpad'){const o=['auto','on','off'];S.tpad=o[(o.indexOf(S.tpad)+1)%3];TC2.touch();rerender()}
     if(a==='link'||a==='relink')TC2.linkFlow();
@@ -303,7 +334,12 @@ function settings(sec){curSet=sec||curSet;const u=TC2.user;
   TC2.hints([['a','決定'],['b','ホーム']]);
 }
 TC2.settings=settings;
-function toggleFull(){const d=document;if(!d.fullscreenElement&&!d.webkitFullscreenElement){(d.documentElement.requestFullscreen||d.documentElement.webkitRequestFullscreen||(()=>{})).call(d.documentElement)}else{(d.exitFullscreen||d.webkitExitFullscreen).call(d)}}
+function toggleFull(){const d=document,el=d.documentElement;const on=d.fullscreenElement||d.webkitFullscreenElement;
+  if(on){(d.exitFullscreen||d.webkitExitFullscreen).call(d);return}
+  const req=el.requestFullscreen||el.webkitRequestFullscreen;
+  if(req&&(d.fullscreenEnabled||d.webkitFullscreenEnabled)){try{const r=req.call(el);r&&r.catch&&r.catch(()=>fsHelp())}catch(e){fsHelp()}}else fsHelp()}
+function fsHelp(){if(navigator.standalone){TC2.toast(`${I('full')} すでに全画面で動いています`);return}
+  TC2.modal(`<h2>${I('full','1.6rem')} 全画面で使うには</h2><div class="lead" style="line-height:2">このブラウザはボタンでの全画面に対応していません。<br>Safari の <b>共有ボタン</b> から <b>「ホーム画面に追加」</b> を選ぶと、ホーム画面の TC2 アイコンから全画面で起動できます。</div>`,{style:'width:min(44rem,92vw)'})}
 TC2.toggleFull=toggleFull;
 
 /* ================= CONTROL CENTER ================= */
@@ -314,7 +350,7 @@ TC2.controlCenter=function(){
   const back=document.createElement('div');back.className='ccBack';
   back.innerHTML=`<div class="ccTop"><div class="glass2">${AVA(u.avatar,'4.4rem')}<div style="flex:1"><div style="font-size:1.4rem;font-weight:700">${esc(u.name)}</div><div style="color:var(--tx2);margin-top:.2rem">${I('coin','1.1rem','color:var(--ac)')} ${TC2.fmt(u.coins)}　${I('trophy','1.1rem','color:var(--ac)')} ${TC2.trophyCount()}　${u.link?I('cloud','1.1rem','color:var(--ok)')+' 同期'+(TC2.cloudOK?'中':'待ち'):''}</div></div></div>
    ${inGame?`<div class="glass2"><div class="tile" style="width:5rem;height:5rem;border-radius:1rem">${TC2.curGame.g.art}</div><div style="flex:1"><div style="color:var(--tx2);font-size:.9rem">プレイ中</div><div style="font-size:1.3rem;font-weight:700">${esc(TC2.curGame.g.t)}</div></div><button class="nv btnP" data-cc="resume" data-first>${I('play')}ゲームにもどる</button></div>`:''}</div>
-   <div class="ccRow">${[['home','ホーム','home'],['swap','ユーザー切替','switch'],['cloud','同期','sync'],[S.theme==='dark'?'sun':'moon',S.theme==='dark'?'明るく':'暗く','theme'],[S.sfx?'vol':'mute',S.sfx?'効果音 ON':'効果音 OFF','sfx'],['full','全画面','full'],['gear','設定','settings'],['power',inGame?'ゲーム終了':'電源','power']]
+   <div class="ccRow">${[['home','ホーム','home'],['swap','ユーザー切替','switch'],['cloud','同期','sync'],[S.theme==='dark'?'sun':'moon',S.theme==='dark'?'明るく':'暗く','theme'],[S.audio.mute?'mute':'vol',S.audio.mute?'ミュート中':'音 ON','sfx'],['full','全画面','full'],['gear','設定','settings'],['power',inGame?'ゲーム終了':'電源','power']]
      .map(([ic,t,k],i)=>`<button class="nv ccB" data-cc="${k}" ${!inGame&&i===0?'data-first':''}><span class="c glass">${I(ic)}</span>${t}</button>`).join('')}</div>`;
   document.body.appendChild(back);const saved=TC2.getHints();
   const close=()=>{TC2.popLayer(layer);back.remove();if(TC2.curGame)TC2.curGame.resumeHints&&TC2.curGame.resumeHints();else TC2.hints(saved)};
@@ -326,7 +362,7 @@ TC2.controlCenter=function(){
     if(k==='switch'){close();if(TC2.curGame)TC2.curGame.quit(true);TC2.userSelect();return}
     if(k==='sync'){const c=u.link?await TC2.cloudInit():null;if(!u.link){close();settings('account');return}if(c)c.syncNow(u);return}
     if(k==='theme'){S.theme=S.theme==='dark'?'light':'dark';TC2.touch();TC2.applySettings();close();TC2.controlCenter();return}
-    if(k==='sfx'){S.sfx=!S.sfx;TC2.touch();close();TC2.controlCenter();return}
+    if(k==='sfx'){S.audio.mute=!S.audio.mute;TC2.touch();TC2.audioApply();close();TC2.controlCenter();return}
     if(k==='full'){toggleFull();return}
     if(k==='settings'){close();if(TC2.curGame)TC2.curGame.quit(true);settings();return}
     if(k==='power'){close();if(TC2.curGame){TC2.curGame.quit()}else TC2.userSelect();return}
@@ -334,9 +370,23 @@ TC2.controlCenter=function(){
 };
 
 /* ================= BOOT ================= */
+TC2.boot=function(){
+  const lu=TC2.index.last&&TC2.getUser(TC2.index.last);
+  if(lu&&lu.settings){TC2.devAudio=Object.assign(TC2.defAudio(),lu.settings.audio||{});if(lu.settings.theme==='dark')document.documentElement.dataset.theme='dark'}
+  const el=document.createElement('div');el.id='boot';el.innerHTML='<canvas></canvas><div class="bp">ボタンを押すか、画面をタップしてスタート</div>';document.body.appendChild(el);
+  const cv=el.querySelector('canvas'),c=cv.getContext('2d');let t0=null,done=false,start=performance.now();
+  const dark=document.documentElement.dataset.theme==='dark';
+  function fr(){if(done)return;const w=innerWidth,h=innerHeight,d=Math.min(2,devicePixelRatio||1);if(cv.width!==w*d){cv.width=w*d;cv.height=h*d}c.setTransform(d,0,0,d,0,0);
+    const t=t0==null?2.6+(performance.now()-start)/1000*0:(performance.now()-t0)/1000;TC2LOGO.draw(c,w,h,t0==null?2.6:t,{dark});
+    if(t0!=null&&t>TC2LOGO.DUR){finish();return}requestAnimationFrame(fr)}
+  requestAnimationFrame(fr);
+  const layer=TC2.pushLayer({root:el,nav:false,onBtn:()=>{go();return true}});
+  const go=()=>{if(t0!=null)return;TC2.audioInit();el.querySelector('.bp').remove();t0=performance.now();TC2.playLogo()};
+  el.addEventListener('pointerdown',go);const kd=e=>{go()};addEventListener('keydown',kd,{once:false});
+  function finish(){done=true;removeEventListener('keydown',kd);TC2.popLayer(layer);el.style.opacity=0;setTimeout(()=>el.remove(),650);TC2.bgm.play('menu');TC2.ensureFocus()}
+};
 window.addEventListener('load',()=>{
-  const last=TC2.index.last&&TC2.getUser(TC2.index.last);
-  TC2.userSelect();
+  TC2.userSelect();if(!/noboot/.test(location.search))TC2.boot();
   setTimeout(()=>{const l=$('#loader');if(l){l.style.opacity=0;setTimeout(()=>l.remove(),500)}},300);
 });
 })();

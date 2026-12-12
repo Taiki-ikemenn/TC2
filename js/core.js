@@ -1,9 +1,10 @@
 /* TC2 core: storage, users, input (pad / touch / keyboard), spatial navigation, sound, UI helpers */
 (function(){
-const TC2=window.TC2={ver:'1.0.0',games:{},boards:{}};
+const TC2=window.TC2={ver:'1.1.0',games:{},boards:{}};
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 TC2.$=$;TC2.$$=$$;
 TC2.esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+TC2.defAudio=()=>({mute:false,master:.8,bgm:.45,bgmMenu:1,bgmGame:1,se:.8,seUi:.8,seGame:1,seNotify:1,seLogo:1,logoOn:true});
 TC2.uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 TC2.fmt=n=>Number(n||0).toLocaleString('ja-JP');
 
@@ -13,7 +14,7 @@ const load=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}
 const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){console.warn(e)}};
 const idx=load(IDX,{users:[],last:null,device:TC2.uid()});put(IDX,idx);
 TC2.index=idx;
-TC2.defSettings=()=>({theme:'light',sfx:true,vol:.6,glyph:'auto',tpad:'auto',scale:1,
+TC2.defSettings=()=>({theme:'light',glyph:'auto',tpad:'auto',scale:1,audio:TC2.defAudio(),autoUpd:true,
   sync:{settings:true,saves:true,trophies:true,coins:true,stats:true}});
 TC2.newUser=(name,avatar)=>({id:TC2.uid(),name,avatar,created:Date.now(),updated:Date.now(),link:null,
   settings:TC2.defSettings(),coins:500,owned:{},fav:{},saves:{},stats:{},trophies:{},recent:[]});
@@ -34,7 +35,7 @@ TC2.trophy=(gid,key,name)=>{const u=TC2.user;if(!u)return;const t=u.trophies[gid
 TC2.trophyCount=u=>Object.values((u||TC2.user||{}).trophies||{}).reduce((a,t)=>a+Object.keys(t).length,0);
 
 /* ================= theme / scale ================= */
-TC2.applySettings=()=>{const s=(TC2.user&&TC2.user.settings)||TC2.defSettings();
+TC2.applySettings=()=>{const s=(TC2.user&&TC2.user.settings)||TC2.defSettings();TC2.audioApply&&TC2.audioApply();
   document.documentElement.dataset.theme=s.theme==='dark'?'dark':'light';fit()};
 function fit(){const w=innerWidth,h=innerHeight;let s=Math.min(w/1680,h/945);
   if(w<h) s=Math.min(w/1000,h/1500);
@@ -42,33 +43,7 @@ function fit(){const w=innerWidth,h=innerHeight;let s=Math.min(w/1680,h/945);
   s=Math.max(.52,Math.min(1.6,s))*us;document.documentElement.style.setProperty('--s',s)}
 addEventListener('resize',fit);fit();
 
-/* ================= sound ================= */
-let AC=null;
-function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC}
-TC2.tone=(f,d=.08,type='sine',v=.25,when=0,slide)=>{const s=TC2.user?TC2.user.settings:null;if(s&&!s.sfx)return;const a=ac();if(!a)return;
-  const t=a.currentTime+when,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);
-  const vol=v*((s&&s.vol!=null)?s.vol:.6);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+d);
-  o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.02)};
-TC2.noise=(d=.15,v=.2,when=0,hp=800)=>{const s=TC2.user?TC2.user.settings:null;if(s&&!s.sfx)return;const a=ac();if(!a)return;const t=a.currentTime+when;
-  const b=a.createBuffer(1,a.sampleRate*d,a.sampleRate),c=b.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=Math.random()*2-1;
-  const src=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();src.buffer=b;f.type='highpass';f.frequency.value=hp;
-  g.gain.setValueAtTime(v*((s&&s.vol!=null)?s.vol:.6),t);g.gain.exponentialRampToValueAtTime(.0001,t+d);src.connect(f).connect(g).connect(a.destination);src.start(t)};
-TC2.sfx=n=>{switch(n){
-  case'move':TC2.tone(1250,.035,'sine',.07);break;
-  case'ok':TC2.tone(880,.06,'sine',.16);TC2.tone(1320,.09,'sine',.14,.05);break;
-  case'back':TC2.tone(700,.06,'sine',.13);TC2.tone(520,.08,'sine',.11,.04);break;
-  case'err':TC2.tone(220,.14,'triangle',.2);break;
-  case'coin':TC2.tone(1320,.06,'square',.08);TC2.tone(1760,.14,'square',.08,.06);break;
-  case'trophy':[784,988,1175,1568].forEach((f,i)=>TC2.tone(f,.18,'triangle',.16,i*.08));break;
-  case'win':[523,659,784,1047].forEach((f,i)=>TC2.tone(f,.22,'triangle',.18,i*.1));break;
-  case'lose':[392,330,262].forEach((f,i)=>TC2.tone(f,.25,'triangle',.16,i*.13));break;
-  case'place':TC2.tone(420,.05,'triangle',.22);TC2.noise(.04,.08,0,2000);break;
-  case'pop':TC2.tone(660,.05,'sine',.18,0,990);break;
-  case'hit':TC2.noise(.06,.18,0,1200);TC2.tone(180,.06,'square',.08);break;
-  case'boom':TC2.noise(.35,.3,0,200);break;
-  case'start':TC2.tone(392,.1,'sine',.15);TC2.tone(587,.1,'sine',.15,.09);TC2.tone(784,.18,'sine',.15,.18);break;
-}};
-
+/* sound lives in audio.js */
 /* ================= input ================= */
 const layers=[];TC2.layers=layers;
 TC2.dev='kb';
@@ -88,7 +63,7 @@ TC2.press=(btn,src='kb',pad=0,repeat=false)=>{
   if(btn==='b'||btn==='esc'){if(l.onBack){TC2.sfx('back');l.onBack()}return}
   if(btn==='home'){TC2.controlCenter&&TC2.controlCenter();return}
 };
-function unlockAudio(){ac()}
+function unlockAudio(){TC2.audioInit&&TC2.audioInit()}
 TC2.setHeld=(btn,v,src)=>{held[btn]=v};
 /* keyboard */
 const KM={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',w:'up',s:'down',a:'left',d:'right',W:'up',S:'down',A:'left',D:'right',

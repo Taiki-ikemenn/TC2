@@ -442,6 +442,26 @@ for t,(nm,en,qu,space,lab) in NEO2.items():
         TT.add(title);n+=1
         add(f'n2_{t}_{n:03d}',title,f'{en} {n}','new',['npc'] if t=='tron' else ['solo'],H10[t],'neo2',q,mo=R10.choice(['stars','burst','grid','blobs','bars','rings']),pal=R10.choice(DARK+PALS),price=R10.choice([0,0,100,200,300,400,500]))
 
+# ---- series grouping (s = series key, sn = series name) ----
+FN={'kalah':'カラハ','take':'とりあいゲーム','lights':'ライトパズル','slide':'スライドパズル','sudokuf':'ナンプレ','minesf':'地雷さがし','merge':'合体パズル','numtouch':'数字タッチ','hanoi':'ハノイの塔','peg':'ペグソリテア','codebreak':'いろあて','dodge':'よけゲーム','catcher':'フルーツキャッチ','bricks':'ブロックくずし','shmup':'スターシューター','whack':'もぐらたたき','rhythm':'リズムタップ','racer':'ハイウェイ','timing':'タイミングゲーム','reflex':'目と頭のゲーム','collapse':'まとめけし','mathq':'計算ゲーム'}
+JM={'run':'ジャンプラン','dbl':'2段ジャンプラン','flip':'グラビティラン','hop':'あしばジャンプ','duck':'とりよけラン'}
+G3={'run':'3Dラン','drive':'3Dドライブ','tunnel':'3Dトンネル','maze':'3Dめいろ','roll':'3Dころころ','stack':'3Dタワーつみ','fly':'3Dフライト','shoot':'3Dまとあて'}
+SO={'golf':'ゴルフ','tripeaks':'トライピークス','pyramid':'ピラミッド','acesup':'エースアップ'}
+def ser(e):
+    f=e['f'];p=e['p']
+    if f=='mnk': return ('mnk_g' if p.get('grav') else 'mnk','おとしならべ' if p.get('grav') else 'ならべゲーム')
+    if f=='pairs': return ('pairs_vs' if p.get('vs') else 'pairs','たいせんしんけいすいじゃく' if p.get('vs') else 'しんけいすいじゃく')
+    if f=='snakes': return ('snakes_vs' if p.get('vs') else 'snakes','へびバトル' if p.get('vs') else 'へびゲーム')
+    if f=='flood': return ('flood_vs' if p.get('vs') else 'flood','じんちとり' if p.get('vs') else 'いろぬり')
+    if f=='jumper': return ('jumper_'+p['mode'],JM[p['mode']])
+    if f=='g3d': return ('g3d_'+p['t'],G3[p['t']])
+    if f=='soli': return ('soli_'+p['type'],SO[p['type']])
+    if f=='neo': return ('neo_'+p['t'],NEO[p['t']][0])
+    if f=='neo2': return ('neo2_'+p['t'],NEO2[p['t']][0])
+    return (f,FN.get(f,f))
+for e in E:
+    k,nm=ser(e);e['s']=k;e['sn']=nm
+
 N = int(sys.argv[1]) if len(sys.argv) > 1 else len(E)
 out = E[:N]
 js = '/* ファミリー型ゲーム（tools/gen4.py で生成） */\nTC2_ADD(' + json.dumps(out, ensure_ascii=False, separators=(',',':')).replace('},{','},\n{') + ');\n'

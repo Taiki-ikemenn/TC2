@@ -118,7 +118,7 @@ function home(){
   const owned=CAT.filter(TC2.owned);
   const rec=(u.recent||[]).map(TC2.byId).filter(g=>g&&TC2.owned(g));
   const rest=owned.filter(g=>!rec.includes(g));
-  const row=[...rec,...rest].slice(0,12);
+  const row=(TC2.groupSeries?TC2.groupSeries([...rec,...rest]):[...rec,...rest]).slice(0,12);
   const el=show('home',`${topbar('home')}
    <div class="row1 hscroll" id="row1">
      <div class="tw" data-sys="shop"><button class="nv tile sysTile lift" style="background:linear-gradient(145deg,#f3a54a,#e57818);color:#fff">${I('bag')}</button><div class="nm">ショップ</div></div>
@@ -186,7 +186,7 @@ const FILT=[['all','すべて','grid',g=>true],['online','オンライン','glob
   ['solo','ひとりで','solo',g=>g.m.includes('solo')||g.m.includes('npc')],['board','テーブル','board',g=>g.g==='board'],['card','カード','cards',g=>g.g==='card'],['puzzle','パズル','puzzle',g=>g.g==='puzzle'],['action','アクション','bolt',g=>g.g==='action'],['fav','お気に入り','heart',g=>!!TC2.user.fav[g.id]]];
 let libF='all';
 function library(){
-  const owned=CAT.filter(TC2.owned);const f=FILT.find(x=>x[0]===libF);const list=owned.filter(f[3]);
+  const owned=CAT.filter(TC2.owned);const f=FILT.find(x=>x[0]===libF);const list=TC2.groupSeries?TC2.groupSeries(owned.filter(f[3])):owned.filter(f[3]);
   const rec=TC2.user.recent||[];list.sort((a,b)=>{const ia=rec.indexOf(a.id),ib=rec.indexOf(b.id);return (ia<0?999:ia)-(ib<0?999:ib)});
   const el=show('library',`${topbar('library')}
    <div class="pageHead hscroll">${FILT.map(([k,t,ic,fn])=>`<button class="nv chip glass ${k===libF?'on':''}" data-f="${k}">${I(ic)}${t}<span class="n">${owned.filter(fn).length}</span></button>`).join('')}</div>
@@ -206,7 +206,7 @@ function library(){
 let shopCat='all',shopHi=0,shopTimer=null;
 function shop(){
   const feat=CAT.filter(g=>g.price>0);
-  const list=CAT.filter(g=>shopCat==='all'||(shopCat==='sale'?TC2.onSale(g):shopCat==='free'?g.inst:g.g===shopCat)).sort((a,b)=>(TC2.owned(a)-TC2.owned(b))||(b.price-a.price));
+  const list0=CAT.filter(g=>shopCat==='all'||(shopCat==='sale'?TC2.onSale(g):shopCat==='free'?g.inst:g.g===shopCat));const list=(shopCat==='sale'?list0:TC2.groupSeries(list0)).sort((a,b)=>(TC2.owned(a)-TC2.owned(b))||(b.price-a.price));
   const el=show('shop',`${topbar('shop')}
    <div class="grid scroll" style="top:6.4rem"><div id="sh" class="shopHero nv" data-first></div>
    <div class="cats">${[['all','すべて','grid'],['sale','今日のセール','gift'],['free','無料ゲーム','dl'],...Object.entries(GEN).map(([k,v])=>[k,v[0],v[1]])].map(([k,t,ic])=>`<button class="nv cat glass ${k===shopCat?'on':''}" data-c="${k}">${I(ic)}${t}</button>`).join('')}</div>

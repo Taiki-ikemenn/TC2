@@ -16,7 +16,7 @@ create(api){
   function ctl(i,dt){const mm=m[i];let tx=null,ty=null;
     for(const k in touches){const t=touches[k];if(t.who===i){tx=t.x;ty=t.y}}
     let ax=0,ay=0;
-    if(mode==='local'){const pads=Object.keys(TC2.pads);if(pads.length>=2){const p=TC2.pads[pads[i]];if(p){ax=Math.abs(p.axes[0])>.15?p.axes[0]:(p.held.left?-1:p.held.right?1:0);ay=Math.abs(p.axes[1])>.15?p.axes[1]:(p.held.up?-1:p.held.down?1:0)}}
+    if(mode==='local'){const pads=Object.keys(TC2.pads);if(pads.length>=2){const P=TC2.playerAxis(i);ax=P.x;ay=P.y}
       else{if(i===0){ax=(keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0);ay=(keys.ArrowDown?1:0)-(keys.ArrowUp?1:0);if(pads.length===1){const p=TC2.pads[pads[0]];if(Math.hypot(p.axes[0],p.axes[1])>.15){ax=p.axes[0];ay=p.axes[1]}}}
         else{ax=(keys.KeyD?1:0)-(keys.KeyA?1:0);ay=(keys.KeyS?1:0)-(keys.KeyW?1:0)}}}
     else if(i===0){const a=api.axis();ax=a.x;ay=a.y}

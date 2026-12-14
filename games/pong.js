@@ -12,7 +12,7 @@ create(api){
   api.loop((dt,t)=>{if(!done&&dt){
       for(const k in touches){const e=touches[k];const r=C.cv.getBoundingClientRect();const x=(e.clientX-r.left-geo.x0)/geo.s,y=(e.clientY-r.top-geo.y0)/geo.s;const who=mode==='local'&&x>AW/2?1:0;p[who]+=(y-p[who])*Math.min(1,dt*20)}
       let a0=0,a1=0;const pads=Object.keys(TC2.pads);
-      if(mode==='local'){if(pads.length>=2){const g0=TC2.pads[pads[0]],g1=TC2.pads[pads[1]];a0=Math.abs(g0.axes[1])>.15?g0.axes[1]:(g0.held.up?-1:g0.held.down?1:0);a1=Math.abs(g1.axes[1])>.15?g1.axes[1]:(g1.held.up?-1:g1.held.down?1:0)}else{a0=(keys.KeyS?1:0)-(keys.KeyW?1:0);a1=(keys.ArrowDown?1:0)-(keys.ArrowUp?1:0);if(pads.length===1){const g=TC2.pads[pads[0]];if(Math.abs(g.axes[1])>.15)a0=g.axes[1];else if(g.held.up||g.held.down)a0=g.held.up?-1:1}}}
+      if(mode==='local'){if(pads.length>=2){const P0=TC2.playerAxis(0),P1=TC2.playerAxis(1);a0=P0.y;a1=P1.y}else{a0=(keys.KeyS?1:0)-(keys.KeyW?1:0);a1=(keys.ArrowDown?1:0)-(keys.ArrowUp?1:0);if(pads.length===1){const g=TC2.pads[pads[0]];if(Math.abs(g.axes[1])>.15)a0=g.axes[1];else if(g.held.up||g.held.down)a0=g.held.up?-1:1}}}
       else a0=api.axis().y;
       p[0]+=a0*520*dt;if(mode==='local')p[1]+=a1*520*dt;else{const sp=[0,230,340,470][o.level];const target=ball.vx>0?ball.y+(o.level===3?ball.vy*((AW-40-ball.x)/Math.max(1,ball.vx))*.6:0):AH/2;const d=target-p[1];p[1]+=Math.sign(d)*Math.min(Math.abs(d),sp*dt)}
       p=p.map(y=>Math.max(PH/2,Math.min(AH-PH/2,y)));

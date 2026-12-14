@@ -244,9 +244,10 @@ TC2.launch=async function(id,lo={}){const g=TC2.byId(id);if(!g)return;
   if(!TC2.owned(g)&&!trial){TC2.detail(g);return}
   let opts={mode:'solo',trial};
   const ms=trial?g.m.filter(x=>x!=='online'):g.m;if(!ms.length)ms.push('npc');
-  if(!(ms.length===1&&ms[0]==='solo')){
+  {
     const o=[];
     if(ms.includes('solo'))o.push({label:'ひとりで遊ぶ',icon:'solo',value:'solo'});
+    if(ms.includes('solo')&&!trial)o.push({label:'こうたいで対戦',icon:'users',sub:'1Pと2Pが順番に遊んで、記録で勝負',value:'turns'});
     if(ms.includes('npc'))o.push({label:'NPCと対戦',icon:'bot',sub:'強さを選べます',value:'npc'});
     if(ms.includes('local'))o.push({label:'ふたりで対戦',icon:'users',sub:'この端末で交代 / コントローラー2台',value:'local'});
     if(ms.includes('online'))o.push({label:'オンライン対戦',icon:'globe',sub:'クイックマッチ・ルーム',value:'online'});

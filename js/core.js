@@ -1,6 +1,6 @@
 /* TC2 core: storage, users, input (pad / touch / keyboard), spatial navigation, sound, UI helpers */
 (function(){
-const TC2=window.TC2={ver:'1.115.0',games:{},boards:{}};
+const TC2=window.TC2={ver:'1.116.0',games:{},boards:{}};
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 TC2.$=$;TC2.$$=$$;
 TC2.esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -111,6 +111,12 @@ function pollPads(t){
   requestAnimationFrame(pollPads);
 }
 requestAnimationFrame(pollPads);
+/* player assignment: pad index -> 0 (1P) / 1 (2P) */
+TC2.pmap=TC2.pmap||{};
+TC2.padList=()=>(navigator.getGamepads?[...navigator.getGamepads()]:[]).filter(Boolean).map(g=>g.index);
+TC2.playerOf=i=>{if(TC2.pmap[i]!=null)return TC2.pmap[i];const l=TC2.padList();return Math.min(1,Math.max(0,l.indexOf(i)))};
+TC2.playerHeld=(pl,b)=>TC2.padList().some(i=>TC2.playerOf(i)===pl&&TC2.pads[i]&&TC2.pads[i].held[b]);
+TC2.playerAxis=pl=>{let x=0,y=0;TC2.padList().forEach(i=>{if(TC2.playerOf(i)!==pl||!TC2.pads[i])return;const a=TC2.pads[i].axes,h=TC2.pads[i].held;const ax=Math.abs(a[0])>.15?a[0]:(h.left?-1:h.right?1:0),ay=Math.abs(a[1])>.15?a[1]:(h.up?-1:h.down?1:0);if(Math.abs(ax)>Math.abs(x))x=ax;if(Math.abs(ay)>Math.abs(y))y=ay});return {x,y}};
 TC2.isHeld=(b,pad)=>{if(pad!=null&&pad!=='kb'){const p=TC2.pads[pad];return !!(p&&p.held[b])}if(pad==='kb')return !!held[b];return !!held[b]||!!(TC2.padMerged&&TC2.padMerged[b])};
 addEventListener('gamepadconnected',e=>{if(!pstate[e.gamepad.index])pstate[e.gamepad.index]={b:{},rep:{}};setDev('pad');TC2.padId=e.gamepad.id;TC2.toast(`${I('pad')} コントローラーを接続しました`);document.dispatchEvent(new CustomEvent('tc2:dev'))});
 addEventListener('gamepaddisconnected',()=>{TC2.toast(`${I('pad')} コントローラーが外れました`)});

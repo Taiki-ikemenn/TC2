@@ -107,10 +107,11 @@ TC2.runGame=async function(g,opts){
     sfx:TC2.sfx,tone:TC2.tone,noise:TC2.noise,
     trophy(k,n){TC2.trophy(g.id,k,n)},
     coins(n,why){TC2.addCoins(n,why)},
-    best(v,mode='high'){if(TC2.trial)return false;(TC2._bestMode=TC2._bestMode||{})[g.id]=mode;let nb=false;TC2.stat(g.id,s=>{s.mode=mode;if(s.best==null||(mode==='high'?v>s.best:v<s.best)){s.best=v;nb=true}});if(nb&&TC2.onBest)TC2.onBest(g.id,v,mode);return nb},
+    best(v,mode='high'){if(opts.mode==='turns'){turn.v=v;turn.mode=mode;return false}if(TC2.trial)return false;(TC2._bestMode=TC2._bestMode||{})[g.id]=mode;let nb=false;TC2.stat(g.id,s=>{s.mode=mode;if(s.best==null||(mode==='high'?v>s.best:v<s.best)){s.best=v;nb=true}});if(nb&&TC2.onBest)TC2.onBest(g.id,v,mode);return nb},
     win(){if(TC2.trial)return;TC2.stat(g.id,s=>s.wins++)},
     choose:TC2.choose,
     async result(o){// {title,sub,win,score,lines,coins}
+      if(opts.mode==='turns')return turnResult(o);
       api.msg(null);if(o.win===true)TC2.sfx('win');else if(o.win===false)TC2.sfx('lose');
       if(o.coins)TC2.addCoins(o.coins,o.coinWhy||'');
       return new Promise(res=>{let done=false;
@@ -149,6 +150,18 @@ TC2.runGame=async function(g,opts){
   function help(){const h=(def.help||'').replace(/\{(\w+)\}/g,(m,b)=>TC2.glyph(b));paused=true;const m=TC2.modal(`<h2>あそびかた</h2><div class="desc" style="font-size:1.1rem;line-height:2;max-width:none">${h||esc(g.d)}</div>`,{onClose:()=>{paused=false;TC2.hints(hintsArr)}})}
   function destroyInst(){loops.forEach(f=>f());loops=[];timers.forEach(t=>{clearTimeout(t);clearInterval(t)});timers=[];api._cvs.forEach(o=>o.ro&&o.ro.disconnect());try{inst&&inst.destroy&&inst.destroy()}catch(e){console.warn(e)}inst=null;if(tpadEl){tpadEl.remove();tpadEl=null}api._bars.forEach(x=>x.remove());api._bars=[];touchHeld={};api.msg(null);api.hud(null)}
   function quit(silent){if(quitting)return;quitting=true;TC2.trial=false;if(trialEl)trialEl.remove();destroyInst();TC2.popLayer(layer);el.remove();TC2.curGame=null;TC2.bgm.stop();if(!silent){TC2.refresh();if(TC2.screen==='home'&&TC2.homeCards)TC2.homeCards()}}
+  const turn={p:0,v:null,mode:'high',res:[]};
+  function turnResult(o){api.msg(null);const r={v:turn.v,mode:turn.mode,win:o.win,title:o.title};turn.res.push(r);turn.v=null;
+    if(turn.p===0){turn.p=1;TC2.sfx('ok');const m=TC2.modal(`<div style="text-align:center"><div style="font-size:1rem;letter-spacing:.3em;color:var(--tx2)">1P</div><h2 style="font-size:2.4rem">${esc(o.title||'')}</h2><div class="lead">つぎは <b>2P</b> の番です。コントローラーかタッチを交代してね。</div><div class="btns" style="justify-content:center"><button class="nv btnP" data-first data-p2go>${I('play')}2P スタート</button></div></div>`,{onClose:()=>{}});
+      $('[data-p2go]',m.box).addEventListener('click',()=>{m.close();api.restart()});return Promise.resolve()}
+    const [a,b]=turn.res;const md=a.mode||b.mode||'high';let w;
+    if(a.v!=null&&b.v!=null&&a.v!==b.v)w=md==='low'?(a.v<b.v?0:1):(a.v>b.v?0:1);
+    else if(a.win===true&&b.win!==true)w=0;else if(b.win===true&&a.win!==true)w=1;else if(a.v!=null&&b.v==null)w=0;else if(b.v!=null&&a.v==null)w=1;else w='draw';
+    TC2.sfx(w==='draw'?'ok':'win');const rule=md==='low'?'記録（タイム・手数）が少ない方の勝ち':'スコアが高い方の勝ち';
+    const m=TC2.modal(`<div style="text-align:center"><div style="font-size:1rem;letter-spacing:.3em;color:var(--tx2)">VERSUS</div><h2 style="font-size:2.6rem">${w==='draw'?'ひきわけ':(w===0?'1P':'2P')+' の勝ち'}</h2><div class="lead">${rule}</div>
+      ${turn.res.map((r,i)=>`<div class="srow"><span class="st"><b>${i+1}P</b></span><span class="sv">${r.v!=null?esc(String(r.v)):esc(r.title||'-')}</span></div>`).join('')}
+      <div class="btns" style="justify-content:center"><button class="nv btnP" data-first data-again>${I('refresh')}もう一回</button><button class="nv btnS glass" data-q>${I('door')}終了</button></div></div>`,{onClose:()=>quit()});
+    $('[data-again]',m.box).addEventListener('click',()=>{turn.p=0;turn.res=[];m.close();api.restart()});$('[data-q]',m.box).addEventListener('click',()=>{m.close();quit()});return Promise.resolve()}
   const TRIAL=10;let trialLeft=TRIAL,trialEl=null,trialReset=true,trialShown=false;
   function trialEnd(){paused=true;inst&&inst.pause&&inst.pause();TC2.sfx('ok');
     const m=TC2.modal(`<div style="text-align:center"><div style="font-size:1rem;letter-spacing:.3em;color:var(--tx2)">TRIAL</div><h2 style="font-size:2.2rem;margin-top:.4rem">体験版はここまで</h2>
@@ -158,7 +171,7 @@ TC2.runGame=async function(g,opts){
     $('[data-tb]',m.box).addEventListener('click',()=>{if(!TC2.buy(g))return;done=true;m.close();quit();setTimeout(()=>TC2.launch(g.id),80)});
     $('[data-tr]',m.box).addEventListener('click',()=>{done=true;m.close();paused=false;trialReset=true;trialShown=false;api.restart()});
     $('[data-tq]',m.box).addEventListener('click',()=>{done=true;m.close();quit()})}
-  function start(){quitting=false;TC2.trial=!!opts.trial;
+  function start(){quitting=false;if(opts.mode==='turns'){setTimeout(()=>api.msg&&api.msg(`${turn.p+1}P の番`,1400),300)}TC2.trial=!!opts.trial;
     if(opts.trial){if(trialReset){trialLeft=TRIAL;trialReset=false}if(!trialEl){trialEl=document.createElement('div');trialEl.className='glass2';trialEl.style.cssText='position:absolute;top:calc(var(--sat,0px) + 1.1rem);left:50%;transform:translateX(-50%);z-index:9;padding:.5rem 1.2rem;border-radius:2rem;font-weight:800;font-size:1.05rem;pointer-events:none';el.appendChild(trialEl)}
       const tick=()=>{trialEl.textContent=`体験版　のこり ${Math.max(0,Math.ceil(trialLeft))} 秒`};tick();
       api.every(100,()=>{if(trialLeft<=0){if(!trialShown){trialShown=true;trialEnd()}return}trialLeft-=.1;tick();if(trialLeft<=0){trialShown=true;trialEnd()}})}

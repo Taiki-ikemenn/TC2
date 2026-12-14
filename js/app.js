@@ -364,7 +364,7 @@ TC2.controlCenter=function(){
   const back=document.createElement('div');back.className='ccBack';
   back.innerHTML=`<div class="ccTop"><div class="glass2">${AVA(u.avatar,'4.4rem')}<div style="flex:1"><div style="font-size:1.4rem;font-weight:700">${esc(u.name)}</div><div style="color:var(--tx2);margin-top:.2rem">${I('coin','1.1rem','color:var(--ac)')} ${TC2.fmt(u.coins)}　${I('trophy','1.1rem','color:var(--ac)')} ${TC2.trophyCount()}　${u.link?I('cloud','1.1rem','color:var(--ok)')+' 同期'+(TC2.cloudOK?'中':'待ち'):''}</div></div></div>
    ${inGame?`<div class="glass2"><div class="tile" style="width:5rem;height:5rem;border-radius:1rem">${TC2.curGame.g.art}</div><div style="flex:1"><div style="color:var(--tx2);font-size:.9rem">プレイ中</div><div style="font-size:1.3rem;font-weight:700">${esc(TC2.curGame.g.t)}</div></div><button class="nv btnP" data-cc="resume" data-first>${I('play')}ゲームにもどる</button></div>`:''}</div>
-   <div class="ccRow">${[['home','ホーム','home'],['swap','ユーザー切替','switch'],['cloud','同期','sync'],[S.theme==='dark'?'sun':'moon',S.theme==='dark'?'明るく':'暗く','theme'],[S.audio.mute?'mute':'vol',S.audio.mute?'ミュート中':'音 ON','sfx'],['camera','スクショ','shot'],['full','全画面','full'],['gear','設定','settings'],['power',inGame?'ゲーム終了':'電源','power']]
+   <div class="ccRow">${[['home','ホーム','home'],['swap','ユーザー切替','switch'],['cloud','同期','sync'],[S.theme==='dark'?'sun':'moon',S.theme==='dark'?'明るく':'暗く','theme'],[S.audio.mute?'mute':'vol',S.audio.mute?'ミュート中':'音 ON','sfx'],['camera','スクショ','shot'],['full','全画面','full'],['gear','設定','settings'],['music','ミュージック','music'],['clock','時計','bigclock'],['moon','スリープ','sleep'],['power',inGame?'ゲーム終了':'電源','power']]
      .map(([ic,t,k],i)=>`<button class="nv ccB" data-cc="${k}" ${!inGame&&i===0?'data-first':''}><span class="c glass">${I(ic)}</span>${t}</button>`).join('')}</div>`;
   document.body.appendChild(back);const saved=TC2.getHints();
   const close=()=>{TC2.popLayer(layer);back.remove();if(TC2.curGame)TC2.curGame.resumeHints&&TC2.curGame.resumeHints();else TC2.hints(saved)};
@@ -380,7 +380,10 @@ TC2.controlCenter=function(){
     if(k==='full'){toggleFull();return}
     if(k==='shot'){close();setTimeout(()=>TC2.screenshot(),250);return}
     if(k==='settings'){close();if(TC2.curGame)TC2.curGame.quit(true);settings();return}
-    if(k==='power'){close();if(TC2.curGame){TC2.curGame.quit()}else TC2.userSelect();return}
+    if(k==='power'){close();if(TC2.curGame){TC2.curGame.quit()}else TC2.powerMenu();return}
+    if(k==='music'){close();TC2.go('music');return}
+    if(k==='bigclock'){close();TC2.sysApps.bigclock.open();return}
+    if(k==='sleep'){close();setTimeout(()=>TC2.sleep(),150);return}
   });
 };
 

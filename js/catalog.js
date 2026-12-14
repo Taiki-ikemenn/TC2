@@ -126,7 +126,7 @@ const L=[
  {id:'runner',t:'ジャンプラン',g:'action',m:['solo'],pl:'1人',d:'走り続けて障害物をジャンプでかわす。どこまで行けるか。',price:300},
 ];
 L.forEach(x=>{x.art=A[x.id]||box('#ccc','',x.t,'#333')});
-const G={board:['テーブル','board'],card:['カード','cards'],puzzle:['パズル','puzzle'],action:['アクション','bolt']};
+const G={new:['新作','star'],board:['テーブル','board'],card:['カード','cards'],puzzle:['パズル','puzzle'],action:['アクション','bolt']};
 window.TC2_CATALOG=L;
 const welcome=`<svg viewBox="0 0 400 400" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg"><rect width="400" height="400" fill="#eef1f5"/><circle cx="80" cy="90" r="110" fill="#f6c9a0"/><circle cx="330" cy="80" r="120" fill="#bcd6f2"/><circle cx="220" cy="330" r="130" fill="#c8e6d2"/><circle cx="40" cy="340" r="80" fill="#e9d6f0"/></svg>`;
 A.welcome=welcome;window.TC2_GENRES=G;window.TC2_ART={box,card,stone,welcome};

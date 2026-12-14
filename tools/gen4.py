@@ -392,6 +392,32 @@ for e in cand:
     add(id,t,e['en']+' FREE',e['g'],e['m'],e['d']+('（車のゲーム）' if car else '')+'無料で入手できます。',e['f'],p,price=0,mo=e['mo'],pal=e['pal'])
     E[-1]['inst']=1;n8+=1
 
+H9={'tetro':'落ちてくるブロックをならべて列を消す。','flap':'はばたいてすきまを通りぬける。','skyjump':'足場をふんで上へ上へ。','cross':'車と川をこえて前へすすむ。','cave':'どうくつを飛ぶ。押すと上がる。','fruit':'同じまるを合体させて大きくする。','astro':'回って進んでいん石をうつ。','dots':'めいろのドットを食べつくす。','bubble':'ねらってうって3つそろえて消す。','colm':'落ちてくる宝石を3つそろえる。'}
+# ---- group 9: 新作 (neo) ----
+R9=random.Random(99)
+NEO={
+ 'tetro':('ブロックフォール','BLOCK FALL',dict(w=[8,10,12],h=[16,20,22],sp=[.8,1,1.3,1.6],set=['std','small','big','mix'],mode=['marathon','40','ultra']),lambda q:f"{ {'std':'','small':'ミニ','big':'ビッグ','mix':'ミックス'}[q['set']]}{ {'marathon':'エンドレス','40':'40ライン','ultra':'2分'}[q['mode']]} {q['w']}×{q['h']} スピード{int(q['sp']*10)}"),
+ 'flap':('パタパタバード','FLAP BIRD',dict(gr=[.8,1,1.2],gap=[140,170,200,230],sp=[.8,1,1.25,1.5],sky=['#bfe6f7','#ffd9b0','#d8c8f5','#1f2a4a'],col=['#f5c23b','#e2493f','#4fb3e8']),lambda q:f"{ {'#bfe6f7':'あおぞら','#ffd9b0':'ゆうやけ','#d8c8f5':'ゆめぞら','#1f2a4a':'よぞら'}[q['sky']]} すきま{q['gap']} スピード{int(q['sp']*100)} 重さ{int(q['gr']*10)}"),
+ 'skyjump':('スカイホッパー','SKY HOPPER',dict(dens=[.8,1,1.3],mov=[0,.2,.4],spr=[0,.08,.15],sp=[.9,1,1.2],brk=[0,1]),lambda q:f"足場{int(q['dens']*10)}"+(' うごく' if q['mov'] else '')+(' バネ' if q['spr'] else '')+(' こわれる' if q['brk'] else '')+f" {int(q['sp']*10)}"),
+ 'cross':('みちわたりチャレンジ','ROAD CROSSER',dict(sp=[.8,1,1.2,1.5,1.8],river=[0,.2,.35,.5],cars=[1,2]),lambda q:f"スピード{int(q['sp']*10)} 川{int(q['river']*100)}%"+(' 車おおめ' if q['cars']==2 else '')),
+ 'cave':('どうくつフライヤー','CAVE FLYER',dict(sp=[.8,1,1.2,1.5],gap=[220,260,300],bg=['#2a2f45','#1f3a2a','#3a2a1f','#2a1f3a'],rock=['#7a6a5a','#5a7a6a','#8a6a8a']),lambda q:f"{ {'#2a2f45':'よる','#1f3a2a':'もり','#3a2a1f':'さばく','#2a1f3a':'ゆめ'}[q['bg']]}{ {'#7a6a5a':'つち','#5a7a6a':'こけ','#8a6a8a':'すいしょう'}[q['rock']]} はば{q['gap']} スピード{int(q['sp']*10)}"),
+ 'fruit':('まるまるマージ','ROUND MERGE',dict(lv=[7,8,9,10,11],gv=[.8,1,1.3],rs=[3,4,5]),lambda q:f"{q['lv']}だんかい 重さ{int(q['gv']*10)} はじめ{q['rs']}種"),
+ 'astro':('いん石ブレイカー','ROCK BREAKER',dict(n=[2,3,4,5,6],sp=[.8,1,1.3,1.6],lives=[1,3,5]),lambda q:f"いん石{q['n']} スピード{int(q['sp']*10)} のこり{q['lives']}"),
+ 'dots':('ドットイーター','DOT EATER',dict(n=[11,13,15,17],gh=[1,2,3,4,5],sp=[.8,1,1.2]),lambda q:f"めいろ{q['n']} 追手{q['gh']} スピード{int(q['sp']*10)}"),
+ 'bubble':('バブルシューター','BUBBLE SHOOTER',dict(k=[3,4,5,6,7],rows=[4,6,8],drop=[4,6,8,99]),lambda q:f"{q['k']}色 {q['rows']}だん"+('' if q['drop']==99 else f" {q['drop']}発でさがる")),
+ 'colm':('ジュエル3','JEWEL THREE',dict(w=[5,6,7,8],h=[11,13,15],k=[4,5,6,7],sp=[.8,1,1.3]),lambda q:f"{q['w']}×{q['h']} {q['k']}色 スピード{int(q['sp']*10)}"),
+}
+import itertools as _it
+QU={'cross':40,'fruit':45,'tetro':58,'colm':57}
+for t,(nm,en,space,lab) in NEO.items():
+    keys=list(space);combos=list(_it.product(*[space[k] for k in keys]));R9.shuffle(combos);n=0
+    for cb in combos:
+        if n>=QU.get(t,50): break
+        q=dict(zip(keys,cb));q['t']=t;title=f'{nm} {lab(q)}'
+        if title in TT: continue
+        TT.add(title);n+=1
+        add(f'nw_{t}_{n:02d}',title,f'{en} {n}','new',['solo'],H9[t],'neo',q,mo=R9.choice(['stars','burst','grid','blobs','bars']),pal=R9.choice(DARK+PALS),price=R9.choice([0,0,100,200,300,400]))
+
 N = int(sys.argv[1]) if len(sys.argv) > 1 else len(E)
 out = E[:N]
 js = '/* ファミリー型ゲーム（tools/gen4.py で生成） */\nTC2_ADD(' + json.dumps(out, ensure_ascii=False, separators=(',',':')).replace('},{','},\n{') + ');\n'

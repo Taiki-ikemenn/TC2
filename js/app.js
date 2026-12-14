@@ -129,7 +129,7 @@ function home(){
    <div class="hero" id="hero"></div>
    <div class="cards" id="cards"></div>`,{
     onBack:()=>{},
-    onFocus:el=>{const tw=el.closest('.tw');if(tw){$$('.tw',app).forEach(t=>t.classList.toggle('cur',t===tw));heroFor(tw)}},
+    onFocus:el=>{const tw=el.closest('.tw');if(tw&&tw.id!=='resumeTw'){$$('.tw',app).forEach(t=>t.classList.toggle('cur',t===tw));heroFor(tw)}},
     onBtn:(b)=>{if(b==='l'){tabCycle(-1);return true}if(b==='r'){tabCycle(1);return true}if(b==='start'){const f=TC2.topLayer().focus;const tw=f&&f.closest('.tw');if(tw&&tw.dataset.g)TC2.detail(TC2.byId(tw.dataset.g));return true}
       if(b==='y'){const tw=$('.tw.cur',app);if(tw&&tw.dataset.g)toggleFav(tw.dataset.g);return true}}
   });
@@ -372,7 +372,7 @@ TC2.controlCenter=function(){
   TC2.hints([['a','決定'],['b','とじる']]);
   back.addEventListener('click',async e=>{const b=e.target.closest('[data-cc]');if(!b){if(e.target===back)close();return}const k=b.dataset.cc;
     if(k==='resume'){close();return}
-    if(k==='home'){close();if(TC2.curGame){if(await TC2.confirm('ゲームを終了してホームに戻りますか？','セーブしていない進行は失われることがあります','終了する','つづける'))TC2.curGame.quit()}else home();return}
+    if(k==='home'){close();if(TC2.curGame){if(TC2.curGame.opts&&(TC2.curGame.opts.mode==='online'||TC2.curGame.opts.trial||TC2.curGame.opts.demo)){if(await TC2.confirm('ゲームを終了してホームに戻りますか？','','終了する','つづける'))TC2.curGame.quit()}else TC2.curGame.suspend()}else home();return}
     if(k==='switch'){close();if(TC2.curGame)TC2.curGame.quit(true);TC2.userSelect();return}
     if(k==='sync'){const c=u.link?await TC2.cloudInit():null;if(!u.link){close();settings('account');return}if(c)c.syncNow(u);return}
     if(k==='theme'){S.theme=S.theme==='dark'?'light':'dark';TC2.touch();TC2.applySettings();close();TC2.controlCenter();return}

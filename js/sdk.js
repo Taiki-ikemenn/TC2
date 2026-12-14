@@ -70,6 +70,7 @@ TC2.shuffle=(a,r=Math.random)=>{for(let i=a.length-1;i>0;i--){const j=Math.floor
 /* ================= GAME HOST ================= */
 TC2.runGame=async function(g,opts){
   try{await TC2.ensureGame(g)}catch(e){TC2.toast(`${I('info')} ゲームを読み込めませんでした`);return}
+  if(TC2.suspended){const sp=TC2.suspended;TC2.suspended=null;sp.quit(true)}
   const def=TC2.games[g.id];if(!def){TC2.toast('ゲームが見つかりません');return}
   const back=TC2.screen;
   const el=document.createElement('div');el.id='game';
@@ -139,7 +140,7 @@ TC2.runGame=async function(g,opts){
     onBtn:null,
     side:null,
   };
-  function press(b,src,pad){if(paused)return;if(b==='start'){pauseMenu();return}if(inst&&inst.onBtn)inst.onBtn(b,{src,pad})}
+  function press(b,src,pad){if(paused)return;if(opts.demo&&src!=='demo'){if(b==='b'||b==='start'||b==='a')quit();return}if(b==='start'){pauseMenu();return}if(inst&&inst.onBtn)inst.onBtn(b,{src,pad})}
   const layer=TC2.pushLayer({root:el,nav:false,game:true,onBtn:(b,e)=>{if(b==='home'){TC2.controlCenter();return true}if(b==='select'){TC2.controlCenter();return true}press(b==='esc'?'start':b,e.src,e.pad);return true}});
   $('[data-pause]',el).addEventListener('click',pauseMenu);
   $('[data-cc2]',el).addEventListener('click',()=>TC2.controlCenter());$('[data-full2]',el).addEventListener('click',()=>TC2.toggleFull());$('[data-shot]',el).addEventListener('click',()=>TC2.screenshot());
@@ -149,7 +150,7 @@ TC2.runGame=async function(g,opts){
     if(v==='re')api.restart();if(v==='quit')quit();if(v==='help')help()}
   function help(){const h=(def.help||'').replace(/\{(\w+)\}/g,(m,b)=>TC2.glyph(b));paused=true;const m=TC2.modal(`<h2>あそびかた</h2><div class="desc" style="font-size:1.1rem;line-height:2;max-width:none">${h||esc(g.d)}</div>`,{onClose:()=>{paused=false;TC2.hints(hintsArr)}})}
   function destroyInst(){loops.forEach(f=>f());loops=[];timers.forEach(t=>{clearTimeout(t);clearInterval(t)});timers=[];api._cvs.forEach(o=>o.ro&&o.ro.disconnect());try{inst&&inst.destroy&&inst.destroy()}catch(e){console.warn(e)}inst=null;if(tpadEl){tpadEl.remove();tpadEl=null}api._bars.forEach(x=>x.remove());api._bars=[];touchHeld={};api.msg(null);api.hud(null)}
-  function quit(silent){if(quitting)return;quitting=true;TC2.trial=false;if(trialEl)trialEl.remove();destroyInst();TC2.popLayer(layer);el.remove();TC2.curGame=null;TC2.bgm.stop();if(!silent){TC2.refresh();if(TC2.screen==='home'&&TC2.homeCards)TC2.homeCards()}}
+  function quit(silent){if(quitting)return;quitting=true;TC2.trial=false;if(trialEl)trialEl.remove();destroyInst();TC2.popLayer(layer);el.remove();if(TC2.suspended&&TC2.suspended.g===g)TC2.suspended=null;TC2.curGame=null;TC2.bgm.stop();if(!silent){TC2.refresh();if(TC2.screen==='home'&&TC2.homeCards)TC2.homeCards()}}
   const turn={p:0,v:null,mode:'high',res:[]};
   function turnResult(o){api.msg(null);const r={v:turn.v,mode:turn.mode,win:o.win,title:o.title};turn.res.push(r);turn.v=null;
     if(turn.p===0){turn.p=1;TC2.sfx('ok');const m=TC2.modal(`<div style="text-align:center"><div style="font-size:1rem;letter-spacing:.3em;color:var(--tx2)">1P</div><h2 style="font-size:2.4rem">${esc(o.title||'')}</h2><div class="lead">つぎは <b>2P</b> の番です。コントローラーかタッチを交代してね。</div><div class="btns" style="justify-content:center"><button class="nv btnP" data-first data-p2go>${I('play')}2P スタート</button></div></div>`,{onClose:()=>{}});
@@ -176,7 +177,11 @@ TC2.runGame=async function(g,opts){
       const tick=()=>{trialEl.textContent=`体験版　のこり ${Math.max(0,Math.ceil(trialLeft))} 秒`};tick();
       api.every(100,()=>{if(trialLeft<=0){if(!trialShown){trialShown=true;trialEnd()}return}trialLeft-=.1;tick();if(trialLeft<=0){trialShown=true;trialEnd()}})}
     else{TC2.played(g.id);api.every(60000,()=>{TC2.addCoins(20,'プレイ時間ボーナス',true);TC2.playMinute&&TC2.playMinute()})}try{inst=def.create(api)||{}}catch(e){console.error(e);TC2.toast('ゲームでエラーが起きました');}}
-  TC2.curGame={g,quit:(s)=>quit(s),resumeHints:()=>TC2.hints(hintsArr),api};
+  TC2.curGame={g,quit:(s)=>quit(s),resumeHints:()=>TC2.hints(hintsArr),api,opts,
+    suspend(){paused=true;inst&&inst.pause&&inst.pause();el.style.display='none';TC2.popLayer(layer);TC2.bgm.stop();TC2.suspended=TC2.curGame;TC2.curGame=null;TC2.toast(`${I('pause')} 「${esc(g.t)}」を中断しました。ホームの「つづきから」で再開できます`,3200);TC2.go('home')},
+    resume(){if(TC2.curGame&&TC2.curGame!==this)TC2.curGame.quit(true);el.style.display='';TC2.pushLayer(layer);TC2.curGame=this;TC2.suspended=null;TC2.bgm.play(g.g,g.id);TC2.hints(hintsArr);paused=false;pauseMenu()}};
+  if(opts.demo){TC2.trial=true;const ks=['left','right','up','down','a','a','a','b'];api.every(260,()=>{const k=ks[Math.floor(Math.random()*ks.length)];press(k,'demo',0)});if(!trialEl){trialEl=document.createElement('div');trialEl.className='glass2';trialEl.style.cssText='position:absolute;top:calc(var(--sat,0px) + 1.1rem);left:50%;transform:translateX(-50%);z-index:9;padding:.5rem 1.2rem;border-radius:2rem;font-weight:800;pointer-events:none';trialEl.textContent='デモプレイ（見本）　Bボタンかタップでもどる';el.appendChild(trialEl)}
+    api.after(20000,()=>quit());el.addEventListener('pointerdown',()=>quit(),{capture:true})}
   TC2.sfx('start');start();TC2.bgm.play(def.bgm||{board:'board',card:'card',puzzle:'puzzle',action:'action'}[g.g]||'board',g.id);
 };
 

@@ -416,7 +416,31 @@ for t,(nm,en,space,lab) in NEO.items():
         q=dict(zip(keys,cb));q['t']=t;title=f'{nm} {lab(q)}'
         if title in TT: continue
         TT.add(title);n+=1
-        add(f'nw_{t}_{n:02d}',title,f'{en} {n}','new',['solo'],H9[t],'neo',q,mo=R9.choice(['stars','burst','grid','blobs','bars']),pal=R9.choice(DARK+PALS),price=R9.choice([0,0,100,200,300,400]))
+        add(f'nw_{t}_{n:02d}',title,f'{en} {n}',{'tetro':'puzzle','fruit':'puzzle','bubble':'puzzle','colm':'puzzle'}.get(t,'action'),['solo'],H9[t],'neo',q,mo=R9.choice(['stars','burst','grid','blobs','bars']),pal=R9.choice(DARK+PALS),price=R9.choice([0,0,100,200,300,400]))
+
+# ---- group 10: 新作2 (neo2) ----
+R10=random.Random(1010)
+NEO2={
+ 'lander':('つきのちゃくりく','MOON LANDING',200,dict(gv=[.6,.8,1,1.2,1.5],pw=[60,90,120],fuel=[60,100,150],wind=[0,1,2],lv=[3,5,8]),lambda q:f"重力{int(q['gv']*10)} 着陸場{q['pw']} 燃料{q['fuel']}"+(f" 風{q['wind']}" if q['wind'] else '')+f" {q['lv']}ステージ"),
+ 'missile':('まちをまもれ','CITY DEFENSE',170,dict(sp=[.8,1,1.2,1.5],per=[5,8,12],cities=[3,4,5,6],rad=[35,45,60,70]),lambda q:f"町{q['cities']} ミサイル{q['per']} ばくはつ{q['rad']} スピード{int(q['sp']*10)}"),
+ 'tron':('ひかりのバイク','LIGHT BIKE',150,dict(n=[24,30,40,50,60],npc=[1,2,3],sp=[.8,1,1.3,1.6,2.0],wrap=[0,1]),lambda q:f"{q['n']}マス 相手{q['npc']} スピード{int(q['sp']*10)}"+(' ループ' if q['wrap'] else '')),
+ 'grow':('まるまるイーター','BLOB EATER',190,dict(size=[1200,1600,2200,2800],npc=[6,10,14,20],sp=[.8,1,1.3],goal=[80,120,160,220]),lambda q:f"広さ{q['size']//100} 相手{q['npc']} 目標{q['goal']} スピード{int(q['sp']*10)}"),
+ 'knife':('ナイフなげチャレンジ','KNIFE THROW',180,dict(sp=[.8,1,1.2,1.5,1.8],rev=[0,1,2],kn=[5,7,9,11],st=[3,5,8]),lambda q:f"{q['st']}ステージ ナイフ{q['kn']} スピード{int(q['sp']*10)}"+(f" ぎゃく回転{q['rev']}" if q['rev'] else '')),
+ 'colorgate':('カラーゲート','COLOR GATE',180,dict(k=[2,3,4],sp=[.8,1,1.3,1.6,2.0],gap=[240,300,360,420],types=[['ring'],['bar'],['ring','bar']]),lambda q:f"{q['k']}色 {'わ' if q['types']==['ring'] else 'バー' if q['types']==['bar'] else 'わとバー'} 間{q['gap']} スピード{int(q['sp']*10)}"),
+ 'tiles':('くろタイルタップ','BLACK TILE TAP',180,dict(lanes=[3,4,5],sp=[.8,1,1.2,1.5,1.8],acc=[.5,1,2],goal=[0,30,50,100]),lambda q:f"{q['lanes']}レーン スピード{int(q['sp']*10)} 加速{int(q['acc']*10)}"+(f" {q['goal']}枚" if q['goal'] else ' エンドレス')),
+ 'golf':('ミニゴルフ','MINI GOLF',48,dict(holes=[3,6,9,12],obs=[2,4,6,8],fr=[.8,1,1.3]),lambda q:f"{q['holes']}ホール 障害物{q['obs']} 芝{int(q['fr']*10)}"),
+ 'tank':('タンクバトル','TANK BATTLE',101,dict(npc=[1,2,3,4,5],walls=[.05,.1,.15,.2],sp=[.8,1,1.3],bounce=[0,1,2]),lambda q:f"敵{q['npc']} かべ{int(q['walls']*100)} スピード{int(q['sp']*10)} はね返り{q['bounce']}"),
+ 'puyo':('つなげてポン','LINK FOUR',101,dict(w=[5,6,7,8],h=[10,12,14],k=[3,4,5,6],sp=[.8,1,1.3],junk=[0,6,4]),lambda q:f"{q['w']}×{q['h']} {q['k']}色 スピード{int(q['sp']*10)}"+(f" おじゃま{q['junk']}" if q['junk'] else '')),
+}
+H10={'lander':'ロケットをあやつって着陸する。','missile':'ミサイルをばくはつで止めて町を守る。','tron':'光の線を引くバイクで最後まで残る。','grow':'小さいまるを食べて大きくなる。','knife':'回る丸太にナイフを刺す。','colorgate':'同じ色だけを通りぬける。','tiles':'黒いタイルだけを順番にタップ。','golf':'少ない打数でカップイン。','tank':'戦車で敵をたおす。','puyo':'同じ色4つをつなげて消す。'}
+for t,(nm,en,qu,space,lab) in NEO2.items():
+    keys=list(space);combos=list(_it.product(*[space[k] for k in keys]));R10.shuffle(combos);n=0
+    for cb in combos:
+        if n>=qu: break
+        q=dict(zip(keys,cb));q['t']=t;title=f'{nm} {lab(q)}'
+        if title in TT: continue
+        TT.add(title);n+=1
+        add(f'n2_{t}_{n:03d}',title,f'{en} {n}','new',['npc'] if t=='tron' else ['solo'],H10[t],'neo2',q,mo=R10.choice(['stars','burst','grid','blobs','bars','rings']),pal=R10.choice(DARK+PALS),price=R10.choice([0,0,100,200,300,400,500]))
 
 N = int(sys.argv[1]) if len(sys.argv) > 1 else len(E)
 out = E[:N]

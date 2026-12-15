@@ -442,6 +442,31 @@ for t,(nm,en,qu,space,lab) in NEO2.items():
         TT.add(title);n+=1
         add(f'n2_{t}_{n:03d}',title,f'{en} {n}','new',['npc'] if t=='tron' else ['solo'],H10[t],'neo2',q,mo=R10.choice(['stars','burst','grid','blobs','bars','rings']),pal=R10.choice(DARK+PALS),price=R10.choice([0,0,100,200,300,400,500]))
 
+# ---- group 11: 人気ゲーム風 (neo3) ----
+R11=random.Random(1111)
+CATJ={'food':'たべもの','animal':'どうぶつ','place':'ばしょ','game':'ゲーム用語','mix':'ミックス'}
+NEO3={
+ 'typing':('タイピングチャレンジ','TYPING CHALLENGE',63,dict(time=[30,60,90,120],cat=list(CATJ),mm=[(1,4),(4,6),(6,9),(1,9)],bonus=[0,1]),lambda q:f"{CATJ[q['cat']]} {q['time']}秒 {q['mm'][0]}〜{q['mm'][1]}文字"+(' タイムボーナス' if q['bonus'] else '')),
+ 'survivor':('まものサバイバー','MONSTER SURVIVOR',63,dict(goal=[120,180,300,600],rate=[.7,1,1.4,1.8],hp=[3,5,8],bg=['#dfe9d0','#e9e0d0','#d0dde9']),lambda q:f"{ {'#dfe9d0':'草原','#e9e0d0':'さばく','#d0dde9':'こおり'}[q['bg']]} {q['goal']//60}分 敵{int(q['rate']*10)} 体力{q['hp']}"),
+ 'plat':('ぼうけんジャンプ','ADVENTURE JUMP',63,dict(len=[40,60,90,130],gaps=[.08,.15,.25],en=[.06,.12,.2],sp=[.9,1.1,1.3],sky=['#bfe3f7','#ffe0c0']),lambda q:f"{'ひるま' if q['sky']=='#bfe3f7' else 'ゆうがた'} ながさ{q['len']} あな{int(q['gaps']*100)} 敵{int(q['en']*100)} スピード{int(q['sp']*10)}"),
+ 'sling':('スリングショット','SLINGSHOT',60,dict(lv=[3,5,8,12],shots=[2,3,4,5,6,8],wind=[0,1,2]),lambda q:f"{q['lv']}ステージ {q['shots']}発"+(f" 風{q['wind']}" if q['wind'] else '')),
+ 'battle':('モンスターバトル','MONSTER BATTLE',63,dict(team=[1,2,3],lv=[3,5,8,12],st=[1,3,5,8],ai=[1,2,3]),lambda q:f"{q['team']}体チーム Lv{q['lv']} {q['st']}連戦 相手のつよさ{q['ai']}"),
+ 'paint':('じんちぬり','TERRITORY PAINT',63,dict(n=[40,50,60,70],npc=[1,2,3,4],sp=[.8,1,1.3],goal=[25,40,60]),lambda q:f"{q['n']}マス 相手{q['npc']} 目標{q['goal']}% スピード{int(q['sp']*10)}"),
+ 'helix':('らせんおとし','HELIX DROP',63,dict(gap=[.6,.9,1.2],red=[0,1,2],lv=[20,30,50,80],rs=[.8,1,1.3],bg=['#f0e8f8','#e8f4f0']),lambda q:f"{q['lv']}だん すきま{int(q['gap']*10)} 赤{q['red']} 回転{int(q['rs']*10)}"+(' ミント' if q['bg']=='#e8f4f0' else '')),
+ 'dash':('ダッシュジャンプ','DASH JUMP',62,dict(sp=[.9,1,1.15,1.3],len=[80,120,180,260],dens=[.25,.35,.5],seed=[1,2,3]),lambda q:f"ステージ{q['seed']} ながさ{q['len']} 障害物{int(q['dens']*100)} スピード{int(q['sp']*100)}"),
+}
+H11={'typing':'ことばをローマ字で打つタイピングゲーム。','survivor':'自動でうって、まものの群れから生きのびる。','plat':'走ってジャンプしてゴールをめざす横スクロール。','sling':'ボールをとばしてターゲットをたおす。','battle':'タイプ相性で戦うターン制モンスターバトル。','paint':'線で囲んで陣地を広げる。','helix':'タワーを回してボールを下へ落とす。','dash':'自動で走る四角をジャンプさせてゴールへ。'}
+for t,(nm,en,qu,space,lab) in NEO3.items():
+    keys=list(space);combos=list(_it.product(*[space[k] for k in keys]));R11.shuffle(combos);n=0
+    for cb in combos:
+        if n>=qu: break
+        q=dict(zip(keys,cb));q['t']=t
+        if 'mm' in q: q['min'],q['max']=q.pop('mm')
+        title=f'{nm} {lab(dict(q,mm=(q.get("min"),q.get("max"))))}'
+        if title in TT: continue
+        TT.add(title);n+=1
+        add(f'n3_{t}_{n:02d}',title,f'{en} {n}','new',['solo'],H11[t],'neo3',q,mo=R11.choice(['stars','burst','grid','blobs','bars','rings']),pal=R11.choice(DARK+PALS),price=R11.choice([0,0,100,200,300,400,500]))
+
 # ---- series grouping (s = series key, sn = series name) ----
 FN={'kalah':'カラハ','take':'とりあいゲーム','lights':'ライトパズル','slide':'スライドパズル','sudokuf':'ナンプレ','minesf':'地雷さがし','merge':'合体パズル','numtouch':'数字タッチ','hanoi':'ハノイの塔','peg':'ペグソリテア','codebreak':'いろあて','dodge':'よけゲーム','catcher':'フルーツキャッチ','bricks':'ブロックくずし','shmup':'スターシューター','whack':'もぐらたたき','rhythm':'リズムタップ','racer':'ハイウェイ','timing':'タイミングゲーム','reflex':'目と頭のゲーム','collapse':'まとめけし','mathq':'計算ゲーム'}
 JM={'run':'ジャンプラン','dbl':'2段ジャンプラン','flip':'グラビティラン','hop':'あしばジャンプ','duck':'とりよけラン'}
@@ -458,6 +483,7 @@ def ser(e):
     if f=='soli': return ('soli_'+p['type'],SO[p['type']])
     if f=='neo': return ('neo_'+p['t'],NEO[p['t']][0])
     if f=='neo2': return ('neo2_'+p['t'],NEO2[p['t']][0])
+    if f=='neo3': return ('neo3_'+p['t'],NEO3[p['t']][0])
     return (f,FN.get(f,f))
 for e in E:
     k,nm=ser(e);e['s']=k;e['sn']=nm

@@ -132,25 +132,25 @@ N.battle=(api,p)=>{const AW=760,AH=520,team=p.team||3,lvG=p.lv||5,stages=p.st||3
     tpad:false,hints:[['dir','えらぶ'],['a','けってい'],['b','もどる']]})};
 /* ---- じんちぬり ---- */
 N.paint=(api,p)=>{const n=p.n||50,nb=p.npc||3,sp=p.sp||1,goal=p.goal||40;let own=new Int8Array(n*n).fill(-1),trail=new Int8Array(n*n).fill(-1),pl=[],acc=0;const cs=600/n;
-  const add=(x,y,c)=>{const id=pl.length;pl.push({x,y,d:[1,0],c,id,alive:true,out:0,turnT:0});for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)own[(y+dy)*n+x+dx]=id};add(n>>2,n>>1,'#2f5fc4');const sp0=[[3*n>>2,n>>1],[n>>1,n>>2],[n>>1,3*n>>2],[n>>2,n>>2]];for(let i=0;i<nb;i++)add(sp0[i][0],sp0[i][1],CL[(i+0)%CL.length===1?3:i]);
+  const add=(x,y,c)=>{const id=pl.length;pl.push({x,y,d:[1,0],c,id,alive:true,out:0,turnT:0});const r=id===0?2:1;for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++)own[(y+dy)*n+x+dx]=id};let lives=3,tick=0;add(n>>2,n>>1,'#2f5fc4');const sp0=[[3*n>>2,n>>1],[n>>1,n>>2],[n>>1,3*n>>2],[n>>2,n>>2]];for(let i=0;i<nb;i++)add(sp0[i][0],sp0[i][1],CL[(i+0)%CL.length===1?3:i]);
   const me=pl[0];let nd=[1,0];
   function claim(q){const id=q.id;const fill=new Uint8Array(n*n);const st=[];for(let i=0;i<n;i++){st.push(i,(n-1)*n+i,i*n,i*n+n-1)}while(st.length){const k=st.pop();if(fill[k]||own[k]===id||trail[k]===id)continue;fill[k]=1;const x=k%n,y=k/n|0;if(x>0)st.push(k-1);if(x<n-1)st.push(k+1);if(y>0)st.push(k-n);if(y<n-1)st.push(k+n)}
     for(let k=0;k<n*n;k++){if(trail[k]===id)trail[k]=-1;if(!fill[k])own[k]=id}}
   function kill(q){q.alive=false;for(let k=0;k<n*n;k++){if(trail[k]===q.id)trail[k]=-1;if(own[k]===q.id)own[k]=-1}}
   const pct=id=>{let c=0;for(let k=0;k<n*n;k++)if(own[k]===id)c++;return c/(n*n)*100};
   return TC2.arcade(api,{W:620,H:650,bg:'#f4f4f6',coinDiv:2,init(){},
-    step(G,dt){acc+=dt;if(acc<.08/sp)return;acc=0;if(!(nd[0]===-me.d[0]&&nd[1]===-me.d[1]))me.d=nd;
+    step(G,dt){acc+=dt;if(acc<.08/sp)return;acc=0;tick++;if(!(nd[0]===-me.d[0]&&nd[1]===-me.d[1]))me.d=nd;
       for(const q of pl){if(!q.alive||q===me)continue;q.turnT--;const inOwn=own[q.y*n+q.x]===q.id;if(q.turnT<=0){q.turnT=3+Math.floor(R()*6);const ds=[[1,0],[-1,0],[0,1],[0,-1]].filter(d=>!(d[0]===-q.d[0]&&d[1]===-q.d[1]));q.d=ds[Math.floor(R()*ds.length)];if(!inOwn&&q.out>8+Math.floor(R()*8)){let best=null,bd=1e9;for(let k=0;k<n*n;k+=3)if(own[k]===q.id){const d=Math.abs(k%n-q.x)+Math.abs((k/n|0)-q.y);if(d<bd){bd=d;best=k}}if(best!=null){const tx=best%n,ty=best/n|0;q.d=Math.abs(tx-q.x)>Math.abs(ty-q.y)?[Math.sign(tx-q.x),0]:[0,Math.sign(ty-q.y)]}}}
-        const nx=q.x+q.d[0],ny=q.y+q.d[1];if(nx<0||ny<0||nx>=n||ny>=n||trail[ny*n+nx]===q.id){q.turnT=0;q.d=[-q.d[1],q.d[0]]}}
-      for(const q of pl){if(!q.alive)continue;const nx=q.x+q.d[0],ny=q.y+q.d[1];if(nx<0||ny<0||nx>=n||ny>=n){if(q===me){kill(q);break}continue}const k=ny*n+nx;
+        for(let t2=0;t2<4;t2++){const nx=q.x+q.d[0],ny=q.y+q.d[1];const bad=nx<0||ny<0||nx>=n||ny>=n||trail[ny*n+nx]===q.id||(trail[ny*n+nx]===0&&R()<.85);if(!bad)break;q.turnT=0;q.d=[-q.d[1],q.d[0]]}}
+      for(const q of pl){if(!q.alive||(q!==me&&tick%2)||(!q.d[0]&&!q.d[1]))continue;const nx=q.x+q.d[0],ny=q.y+q.d[1];if(nx<0||ny<0||nx>=n||ny>=n){if(q===me){me.d=[0,0];nd=[0,0]}continue}const k=ny*n+nx;
         if(trail[k]>=0){const v=pl[trail[k]];if(v===q){kill(q);continue}kill(v);if(v===me)break}
         q.x=nx;q.y=ny;if(own[k]===q.id){if(q.out){claim(q);q.out=0;if(q===me)TC2.tone(600,.06,'sine',.08)}}else{trail[k]=q.id;q.out++}}
-      if(!me.alive){TC2.sfx('hit');G.end(+pct(0).toFixed(1),{title:'やられた',label:'とった広さ',unit:' %'});return}
+      if(!me.alive){TC2.sfx('hit');lives--;if(lives<=0){G.end(+pct(0).toFixed(1),{title:'やられた',label:'とった広さ',unit:' %'});return}api.msg(`やられた！ のこり ${lives}`,1200);for(let k=0;k<n*n;k++)if(trail[k]===0)trail[k]=-1;me.alive=true;me.out=0;me.x=n>>2;me.y=n>>1;for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)own[(me.y+dy)*n+me.x+dx]=0}
       pl.forEach(q=>{if(!q.alive&&q!==me&&R()<.02){q.alive=true;q.x=2+Math.floor(R()*(n-4));q.y=2+Math.floor(R()*(n-4));q.out=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if(own[(q.y+dy)*n+q.x+dx]===-1)own[(q.y+dy)*n+q.x+dx]=q.id}});
       const m=pct(0);if(m>=goal){api.win();api.trophy('goal','目標の広さ');G.end(+m.toFixed(1),{win:true,title:'じんちをとった',label:'広さ',unit:' %',coins:25})}},
     draw(G,c){for(let k=0;k<n*n;k++){const o=own[k],t=trail[k];if(o>=0){c.fillStyle=pl[o].c;c.globalAlpha=.55;c.fillRect(10+(k%n)*cs,40+(k/n|0)*cs,cs+.5,cs+.5)}if(t>=0){c.fillStyle=pl[t].c;c.globalAlpha=.9;c.fillRect(10+(k%n)*cs+cs*.2,40+(k/n|0)*cs+cs*.2,cs*.6,cs*.6)}}c.globalAlpha=1;
       pl.forEach(q=>{if(!q.alive)return;c.fillStyle=q.c;c.fillRect(10+q.x*cs-1,40+q.y*cs-1,cs+2,cs+2);c.strokeStyle='#fff';c.lineWidth=2;c.strokeRect(10+q.x*cs-1,40+q.y*cs-1,cs+2,cs+2)});
-      c.strokeStyle='#bbb';c.strokeRect(10,40,n*cs,n*cs);D.text(c,`あなた ${pct(0).toFixed(1)}% / 目標 ${goal}%`,14,22,17,'#2b2f3a','left')},
+      c.strokeStyle='#bbb';c.strokeRect(10,40,n*cs,n*cs);D.text(c,`あなた ${pct(0).toFixed(1)}% / 目標 ${goal}%　${'●'.repeat(Math.max(0,lives))}`,14,22,17,'#2b2f3a','left')},
     btn(G,k){const d={left:[-1,0],right:[1,0],up:[0,-1],down:[0,1]}[k];if(d)nd=d},tap(G,x,y){G.sx=[x,y]},up(G,x,y){if(!G.sx)return;const dx=x-G.sx[0],dy=y-G.sx[1];G.sx=null;if(Math.hypot(dx,dy)<15)return;nd=Math.abs(dx)>Math.abs(dy)?[Math.sign(dx),0]:[0,Math.sign(dy)]},
     tpad:{dpad:true,btns:[]},hints:[['dir','向き'],['start','ポーズ']]})};
 /* ---- らせんおとし ---- */
@@ -185,6 +185,6 @@ N.dash=(api,p)=>{const AW=800,AH=420,sp=p.sp||1,len=p.len||120,dens=p.dens||.35;
     tpad:{dpad:false,btns:['a']},hints:[['a','ジャンプ（おしっぱなしOK）'],['start','ポーズ']]})};
 const H={typing:'画面のことばを、キーボードのローマ字で打とう（「し」は si でも shi でもOK）。時間内にたくさん打つほど高得点。キーボードがないときは画面のキーをタップ。',survivor:'まわりから集まってくる敵を、自動でうつ弾でたおして生きのびよう。ジェムを集めてレベルアップすると、強くなる力をえらべる。',
   plat:'走ってジャンプして、ゴールの旗をめざそう。敵は上からふむとたおせる。コインも集めよう。',sling:'角度とパワーを決めてボールをとばし、緑のターゲットを全部たおそう。箱をこわすと上のものが落ちる。',battle:'モンスターをえらんで戦うターン制バトル。タイプの相性（ほのお→くさ→みず→ほのお、でんき→みず、いわ→でんき）を考えて勝ちぬこう。',
-  paint:'自分の陣地から出て線を引き、陣地にもどると囲んだ場所が自分のものに。線をふまれるとやられる。目標の広さをめざそう。',helix:'タワーを回して、ボールをすきまから下へ落とそう。赤いところに乗ると終わり。3段つづけて落ちると赤もつきやぶれる。',dash:'自動で走る四角をジャンプさせて、トゲをよけながらゴールまで。失敗しても何回でもちょうせんできる。'};
+  paint:'自分の陣地から出て線を引き、陣地にもどると囲んだ場所が自分のものに。線をふまれるとやられる（3回まで）。かべでは止まるだけ。目標の広さをめざそう。',helix:'タワーを回して、ボールをすきまから下へ落とそう。赤いところに乗ると終わり。3段つづけて落ちると赤もつきやぶれる。',dash:'自動で走る四角をジャンプさせて、トゲをよけながらゴールまで。失敗しても何回でもちょうせんできる。'};
 TC2.fam.neo3=function(g,p){TC2.games[g.id]={help:H[p.t]+'<br>操作は画面下のガイドを見てね。',create(api){return N[p.t](api,p)}}};
 })();
